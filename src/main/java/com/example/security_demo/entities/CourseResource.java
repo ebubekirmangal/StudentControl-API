@@ -1,0 +1,39 @@
+package com.example.security_demo.entities;
+
+import com.example.security_demo.entities.enums.ResourceType;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Table(name = "course_resources")
+public class CourseResource {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "course_id", nullable = false)
+    private Course course;
+
+    private String title;
+
+    @Column(length = 1000)
+    private String description;
+
+    private String resourceUrl;
+
+    @Enumerated(EnumType.STRING)
+    private ResourceType resourceType;
+
+    private LocalDateTime createdAt;
+}
