@@ -8,6 +8,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -44,4 +45,10 @@ public class AssignmentSubmission {
 
     @Enumerated(EnumType.STRING)
     private TeacherReviewStatus teacherStatus;
+
+    @PrePersist
+    protected void onCreate() {
+        submittedAt = LocalDateTime.now();
+    }
+
 }

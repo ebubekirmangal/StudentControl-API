@@ -55,14 +55,13 @@ public class SecurityConfiguration {
                 .authorizeHttpRequests(auth ->
                         auth
                                 .requestMatchers(
-                                        "/auth/**",
+                                        "/auths/**",
                                         "/swagger-ui/**",
                                         "/swagger-ui.html",
-                                        "/v3/api-docs/**",
-                                        "/auth/**"
+                                        "/v3/api-docs/**"
                                 ).permitAll()
 
-                                .requestMatchers("/api/student/**")
+                                .requestMatchers("/api/students/**")
                                 .hasAuthority("ADMIN")
 
                                 .requestMatchers("/manager/**")

@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Getter
@@ -32,5 +33,11 @@ public class Enrollment {
     private LocalDate enrollmentDate;
 
     @Enumerated(EnumType.STRING)
-    private EnrollmentStatus status;
+    private EnrollmentStatus enrollmentStatus = EnrollmentStatus.ACTIVE;
+
+    @PrePersist
+    protected void onCreate() {
+        enrollmentDate = LocalDate.now();
+    }
+
 }

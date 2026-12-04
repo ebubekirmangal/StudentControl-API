@@ -31,7 +31,6 @@ public class CourseServiceImpl implements CourseService {
         }
 
         Course newCourse = courseMapper.toEntity(request);
-        newCourse.setCreatedAt(LocalDateTime.now());
 
         Course savedCourse =courseRepository.save(newCourse);
 
