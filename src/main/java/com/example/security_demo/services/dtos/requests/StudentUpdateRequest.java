@@ -14,9 +14,6 @@ public class StudentUpdateRequest {
     @NotBlank
     private String lastName;
 
-    @NotBlank
-    private String studentNumber;
-
     private String phone;
 
     private String department;

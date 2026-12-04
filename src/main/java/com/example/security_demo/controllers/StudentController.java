@@ -1,0 +1,49 @@
+package com.example.security_demo.controllers;
+
+import com.example.security_demo.services.abstracts.StudentService;
+import com.example.security_demo.services.dtos.requests.StudentCreateRequest;
+import com.example.security_demo.services.dtos.requests.StudentUpdateRequest;
+import com.example.security_demo.services.dtos.response.StudentResponse;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/student")
+@RequiredArgsConstructor
+public class StudentController {
+
+    private final StudentService studentService;
+
+    @PostMapping("/create")
+    @ResponseStatus(HttpStatus.CREATED)
+    public StudentResponse createStudent(@RequestBody @Valid StudentCreateRequest request){
+        return studentService.createStudent(request);
+    }
+
+    @GetMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    public StudentResponse getStudentById(@PathVariable Long id){
+        return studentService.getStudentById(id);
+    }
+
+    @GetMapping("/AllStudents")
+    @ResponseStatus(HttpStatus.OK)
+    public List<StudentResponse> getAllStudents() {
+        return studentService.getAllStudents();
+    }
+    @PutMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    public StudentResponse updateStudent(@PathVariable Long id, @RequestBody @Valid StudentUpdateRequest request) {
+        return studentService.updateStudent(id, request);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteStudent(@PathVariable Long id) {
+        studentService.deleteStudent(id);
+    }
+}

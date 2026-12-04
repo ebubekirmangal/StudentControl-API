@@ -49,17 +49,31 @@ public class SecurityConfiguration {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception{
-        return http.csrf(csrf -> csrf.disable())
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        return http
+                .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth ->
-                        auth.requestMatchers("/auth/**","/swagger-ui/**","/swagger-ui.html",
-                                        "/v3/api-docs/**").permitAll()
+                        auth
+                                .requestMatchers(
+                                        "/auth/**",
+                                        "/swagger-ui/**",
+                                        "/swagger-ui.html",
+                                        "/v3/api-docs/**",
+                                        "/auth/**"
+                                ).permitAll()
+
+                                .requestMatchers("/api/student/**")
+                                .hasAuthority("ADMIN")
+
                                 .requestMatchers("/manager/**")
-                                .hasAuthority("MANAGER")
-                                .anyRequest().authenticated())
-                                .sessionManagement(session ->
-                                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
-                                .build();
+                                .hasAuthority("ADMIN")
+
+                                .anyRequest().authenticated()
+                )
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                )
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+                .build();
     }
 }

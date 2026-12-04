@@ -43,7 +43,7 @@ public class AuthenticationService {
                 passwordEncoder.encode(request.getPassword())
         );
 
-        newUser.setRole(Role.USER);
+        newUser.setRole(Role.STUDENT);
 
         userRepository.save(newUser);
 
