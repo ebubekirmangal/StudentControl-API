@@ -6,4 +6,16 @@ import lombok.Setter;
 @Getter
 @Setter
 public class CourseUpdateRequest {
+
+    private String name;
+
+    private String code;
+
+    private String description;
+
+    private String instructorName;
+
+    private String semester;
+
+    private Boolean active;
 }
