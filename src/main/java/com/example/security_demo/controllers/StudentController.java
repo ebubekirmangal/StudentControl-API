@@ -1,9 +1,9 @@
 package com.example.security_demo.controllers;
 
 import com.example.security_demo.services.abstracts.StudentService;
-import com.example.security_demo.services.dtos.requests.StudentCreateRequest;
-import com.example.security_demo.services.dtos.requests.StudentUpdateRequest;
-import com.example.security_demo.services.dtos.response.StudentResponse;
+import com.example.security_demo.services.dtos.requests.student.StudentCreateRequest;
+import com.example.security_demo.services.dtos.requests.student.StudentUpdateRequest;
+import com.example.security_demo.services.dtos.response.student.StudentResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

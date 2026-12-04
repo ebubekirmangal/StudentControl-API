@@ -1,0 +1,9 @@
+package com.example.security_demo.services.dtos.requests.enrollment;
+
+import lombok.Getter;
+import lombok.Setter;
+
+@Getter
+@Setter
+public class EnrollmentCreateRequest {
+}

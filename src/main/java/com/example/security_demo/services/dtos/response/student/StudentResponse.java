@@ -1,4 +1,4 @@
-package com.example.security_demo.services.dtos.response;
+package com.example.security_demo.services.dtos.response.student;
 
 import lombok.Getter;
 import lombok.Setter;

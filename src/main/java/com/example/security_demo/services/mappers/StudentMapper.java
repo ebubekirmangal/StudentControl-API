@@ -1,11 +1,10 @@
 package com.example.security_demo.services.mappers;
 
 import com.example.security_demo.entities.Student;
-import com.example.security_demo.services.dtos.requests.StudentCreateRequest;
-import com.example.security_demo.services.dtos.requests.StudentUpdateRequest;
-import com.example.security_demo.services.dtos.response.StudentResponse;
+import com.example.security_demo.services.dtos.requests.student.StudentCreateRequest;
+import com.example.security_demo.services.dtos.requests.student.StudentUpdateRequest;
+import com.example.security_demo.services.dtos.response.student.StudentResponse;
 import org.mapstruct.*;
-import org.mapstruct.factory.Mappers;
 
 @Mapper(componentModel = "spring")
 public interface StudentMapper {

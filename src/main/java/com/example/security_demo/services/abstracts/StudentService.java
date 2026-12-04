@@ -1,8 +1,8 @@
 package com.example.security_demo.services.abstracts;
 
-import com.example.security_demo.services.dtos.requests.StudentCreateRequest;
-import com.example.security_demo.services.dtos.requests.StudentUpdateRequest;
-import com.example.security_demo.services.dtos.response.StudentResponse;
+import com.example.security_demo.services.dtos.requests.student.StudentCreateRequest;
+import com.example.security_demo.services.dtos.requests.student.StudentUpdateRequest;
+import com.example.security_demo.services.dtos.response.student.StudentResponse;
 
 import java.util.List;
 

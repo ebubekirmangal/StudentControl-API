@@ -6,15 +6,14 @@ import com.example.security_demo.entities.enums.Role;
 import com.example.security_demo.repositories.StudentRepository;
 import com.example.security_demo.repositories.UserRepository;
 import com.example.security_demo.services.abstracts.StudentService;
-import com.example.security_demo.services.dtos.requests.StudentCreateRequest;
-import com.example.security_demo.services.dtos.requests.StudentUpdateRequest;
-import com.example.security_demo.services.dtos.response.StudentResponse;
+import com.example.security_demo.services.dtos.requests.student.StudentCreateRequest;
+import com.example.security_demo.services.dtos.requests.student.StudentUpdateRequest;
+import com.example.security_demo.services.dtos.response.student.StudentResponse;
 import com.example.security_demo.services.mappers.StudentMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
