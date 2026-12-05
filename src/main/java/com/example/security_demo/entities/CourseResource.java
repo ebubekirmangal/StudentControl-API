@@ -36,6 +36,7 @@ public class CourseResource {
     @Enumerated(EnumType.STRING)
     private ResourceType resourceType;
 
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @PrePersist

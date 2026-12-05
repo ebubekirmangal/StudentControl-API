@@ -38,6 +38,7 @@ public class Assignment {
 
     private String fileUrl;
 
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @OneToMany(mappedBy = "assignment")

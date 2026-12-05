@@ -20,8 +20,5 @@ public class CourseCreateRequest {
     private String description;
 
     @NotBlank
-    private String instructorName;
-
-    @NotBlank
     private String semester;
 }

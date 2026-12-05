@@ -33,6 +33,7 @@ public class AssignmentSubmission {
 
     private String submissionUrl;
 
+    @Column(nullable = false, updatable = false)
     private LocalDateTime submittedAt;
 
     private Integer score;

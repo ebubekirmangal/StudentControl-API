@@ -30,11 +30,12 @@ public class Course {
     private String code;
 
     private String description;
-    private String instructorName;
+
     private String semester;// akademik dönem
 
     private Boolean active = true;
 
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @OneToMany(mappedBy = "course")
@@ -48,6 +49,9 @@ public class Course {
 
     @OneToMany(mappedBy = "course")
     private List<CourseResource> courseResources = new ArrayList<>();
+
+    @OneToMany(mappedBy = "course")
+    private List<CourseTeacher> courseTeachers = new ArrayList<>();
 
     @PrePersist
     protected void onCreate() {

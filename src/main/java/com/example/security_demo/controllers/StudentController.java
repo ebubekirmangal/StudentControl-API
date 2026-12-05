@@ -35,7 +35,8 @@ public class StudentController {
     public List<StudentResponse> getAllStudents() {
         return studentService.getAllStudents();
     }
-    @PutMapping("/{id}")
+
+    @PatchMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public StudentResponse updateStudent(@PathVariable Long id, @RequestBody @Valid StudentUpdateRequest request) {
         return studentService.updateStudent(id, request);

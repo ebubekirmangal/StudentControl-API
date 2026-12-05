@@ -35,7 +35,7 @@ public class CourseController {
     public List<CourseResponse> getAllCourses() {
         return courseService.getAllCourses();
     }
-    @PutMapping("/{id}")
+    @PatchMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public CourseResponse updateCourse(@PathVariable Long id, @RequestBody @Valid CourseUpdateRequest request) {
         return courseService.updateCourse(id, request);

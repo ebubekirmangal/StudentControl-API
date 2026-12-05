@@ -37,6 +37,12 @@ public class User implements UserDetails {
     @Enumerated(EnumType.STRING)
     private Role role;
 
+    @OneToOne(mappedBy = "user", fetch = FetchType.LAZY)
+    private Student student;
+
+    @OneToOne(mappedBy = "user", fetch = FetchType.LAZY)
+    private Teacher teacher;
+
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

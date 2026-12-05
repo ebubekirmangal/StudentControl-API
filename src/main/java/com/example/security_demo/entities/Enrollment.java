@@ -30,6 +30,7 @@ public class Enrollment {
     @JoinColumn(name = "course_id", nullable = false)
     private Course course;
 
+    @Column(nullable = false, updatable = false)
     private LocalDate enrollmentDate;
 
     @Enumerated(EnumType.STRING)

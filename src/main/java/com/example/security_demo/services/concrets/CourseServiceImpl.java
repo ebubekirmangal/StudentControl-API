@@ -62,6 +62,22 @@ public class CourseServiceImpl implements CourseService {
         Course course = courseRepository.findById(id)
                 .orElseThrow(()->new RuntimeException("Course not found"));
 
+        if (request.getCode() != null
+                && !request.getCode().equals(course.getCode())
+                && courseRepository.existsByCode(request.getCode())) {
+
+            throw new RuntimeException("This course code is already registered");
+        }
+
+        if (request.getName() == null
+                && request.getCode() == null
+                && request.getDescription() == null
+                && request.getSemester() == null
+                && request.getActive() == null) {
+
+            throw new RuntimeException("At least one field must be provided");
+        }
+
         courseMapper.updateEntity(request,course);
 
         return courseMapper.toResponse(course);

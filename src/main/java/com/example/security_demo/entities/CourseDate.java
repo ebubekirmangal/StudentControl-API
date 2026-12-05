@@ -25,16 +25,22 @@ public class CourseDate {
     @JoinColumn(name = "course_id", nullable = false)
     private Course course;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "teacher_id", nullable = false)
+    private Teacher teacher;
+
     private String title;
 
     @Column(length = 1000)
     private String description;
 
     private LocalDateTime startDateTime;
+
     private LocalDateTime endDateTime;
 
     private String meetingLink;
 
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @PrePersist

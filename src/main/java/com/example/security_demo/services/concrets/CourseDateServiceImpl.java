@@ -1,6 +1,8 @@
 package com.example.security_demo.services.concrets;
 
+import com.example.security_demo.entities.Course;
 import com.example.security_demo.repositories.CourseDateRepository;
+import com.example.security_demo.repositories.CourseRepository;
 import com.example.security_demo.services.abstracts.CourseDateService;
 import com.example.security_demo.services.dtos.requests.course_date.CourseDateCreateRequest;
 import com.example.security_demo.services.dtos.requests.course_date.CourseDateUpdateRequest;
@@ -16,7 +18,8 @@ import java.util.List;
 public class CourseDateServiceImpl implements CourseDateService {
 
     private final CourseDateRepository courseDateRepository;
-    private final CourseDateMapper courceDateMapper;
+    private final CourseRepository courseRepository;
+    private final CourseDateMapper courseDateMapper;
 
 
     @Override

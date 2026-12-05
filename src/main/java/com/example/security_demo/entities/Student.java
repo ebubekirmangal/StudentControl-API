@@ -38,6 +38,7 @@ public class Student {
 
     private String department;
 
+    @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
     @OneToMany(mappedBy = "student")

@@ -45,7 +45,7 @@ public class EnrollmentController {
     public List<EnrollmentResponse> getAllEnrollments() {
         return enrollmentService.getAllEnrollments();
     }
-    @PutMapping("/{id}")
+    @PatchMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public EnrollmentResponse updateEnrollmentStatus(@PathVariable Long id, @RequestBody @Valid EnrollmentUpdateRequest request) {
         return enrollmentService.updateEnrollmentStatus(id, request);

@@ -13,8 +13,6 @@ public class CourseUpdateRequest {
 
     private String description;
 
-    private String instructorName;
-
     private String semester;
 
     private Boolean active;
