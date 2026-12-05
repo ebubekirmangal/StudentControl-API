@@ -17,10 +17,18 @@ public interface EnrollmentMapper {
     Enrollment toEntity(EnrollmentCreateRequest request);
 
     @Mapping(target = "studentId", source = "student.id")
+    @Mapping(
+            target = "studentName",
+            expression = "java(enrollment.getStudent().getUser().getFirstName() + \" \" + enrollment.getStudent().getUser().getLastName())"
+    )
     @Mapping(target = "courseId", source = "course.id")
     @Mapping(target = "courseName", source = "course.name")
     EnrollmentResponse toResponse(Enrollment enrollment);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "student", ignore = true)
+    @Mapping(target = "course", ignore = true)
+    @Mapping(target = "enrollmentDate", ignore = true)
     void updateEnrollmentStatus(EnrollmentUpdateRequest request, @MappingTarget Enrollment enrollment);
 }

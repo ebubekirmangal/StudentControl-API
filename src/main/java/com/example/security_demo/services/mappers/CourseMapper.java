@@ -14,9 +14,19 @@ public interface CourseMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "active", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "enrollments", ignore = true)
+    @Mapping(target = "courseDates", ignore = true)
+    @Mapping(target = "assignments", ignore = true)
+    @Mapping(target = "courseResources", ignore = true)
+    @Mapping(target = "courseTeachers", ignore = true)
+    @Mapping(target = "courseDefinition", ignore = true)
     Course toEntity(CourseCreateRequest request);
 
     @Mapping(target = "teachers", source = "courseTeachers")
+    @Mapping(target = "courseDefinitionId", source = "courseDefinition.id")
+    @Mapping(target = "name", source = "courseDefinition.name")
+    @Mapping(target = "code", source = "courseDefinition.code")
+    @Mapping(target = "description", source = "courseDefinition.description")
     CourseResponse toResponse(Course course);
 
     @Mapping(target = "teacherId", source = "teacher.id")
@@ -31,7 +41,11 @@ public interface CourseMapper {
     @Mapping(target = "enrollments", ignore = true)
     @Mapping(target = "courseDates", ignore = true)
     @Mapping(target = "assignments", ignore = true)
+    @Mapping(target = "courseDefinition", ignore = true)
     @Mapping(target = "courseResources", ignore = true)
     @Mapping(target = "courseTeachers", ignore = true)
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "active", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
     void updateEntity(CourseUpdateRequest request, @MappingTarget Course course);
 }

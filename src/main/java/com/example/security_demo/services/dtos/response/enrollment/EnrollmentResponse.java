@@ -4,6 +4,7 @@ import com.example.security_demo.entities.enums.EnrollmentStatus;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Getter
@@ -20,7 +21,7 @@ public class EnrollmentResponse {
 
     private String courseName;
 
-    private LocalDateTime enrollmentDate;
+    private LocalDate enrollmentDate;
 
     private EnrollmentStatus enrollmentStatus;
 }

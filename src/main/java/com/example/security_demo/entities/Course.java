@@ -24,14 +24,6 @@ public class Course {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
-    private String name;
-
-    @Column(unique = true, nullable = false)
-    private String code;
-
-    private String description;
-
     private String semester;// akademik dönem
 
     private Boolean active = true;
@@ -59,6 +51,10 @@ public class Course {
 
     @OneToMany(mappedBy = "course")
     private List<CourseTeacher> courseTeachers = new ArrayList<>();
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "course_definition_id", nullable = false)
+    private CourseDefinition courseDefinition;
 
     @PrePersist
     protected void onCreate() {
