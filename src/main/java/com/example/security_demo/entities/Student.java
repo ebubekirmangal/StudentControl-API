@@ -27,14 +27,8 @@ public class Student {
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
 
-    private String firstName;
-
-    private String lastName;
-
     @Column(unique = true, nullable = false)
     private String studentNumber;
-
-    private String phone;
 
     private String department;
 
@@ -47,6 +41,8 @@ public class Student {
     @OneToMany(mappedBy = "student")
     private List<AssignmentSubmission> submissions = new ArrayList<>();
 
+    @OneToMany(mappedBy = "student")
+    private List<CourseDateStudent> courseDateStudents = new ArrayList<>();
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();

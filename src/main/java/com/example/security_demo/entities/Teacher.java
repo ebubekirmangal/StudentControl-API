@@ -7,6 +7,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Getter
@@ -23,6 +25,12 @@ public class Teacher {
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false, unique = true)
     private User user;
+
+    @OneToMany(mappedBy = "teacher")
+    private List<CourseTeacher> courseTeachers = new ArrayList<>();
+
+    @OneToMany(mappedBy = "teacher")
+    private List<CourseDate> courseDates = new ArrayList<>();
 
     @Column(length = 100)
     private String branch;

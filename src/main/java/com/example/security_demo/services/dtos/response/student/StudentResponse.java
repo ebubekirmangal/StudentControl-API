@@ -9,13 +9,7 @@ public class StudentResponse {
 
     private Long id;
 
-    private String firstName;
-
-    private String lastName;
-
     private String studentNumber;
-
-    private String phone;
 
     private String department;
 }

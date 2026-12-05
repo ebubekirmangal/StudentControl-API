@@ -27,6 +27,7 @@ public class Assignment {
     @JoinColumn(name = "course_id", nullable = false)
     private Course course;
 
+    @Column(nullable = false)
     private String title;
 
     @Column(length = 2000)
@@ -45,7 +46,7 @@ public class Assignment {
     private List<AssignmentSubmission> submissions = new ArrayList<>();
 
     @PrePersist
-    protected void onCreateCA() {
+    protected void onCreate() {
         createdAt = LocalDateTime.now();
     }
 }

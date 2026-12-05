@@ -15,7 +15,10 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "enrollments")
+@Table(name = "enrollments",
+        uniqueConstraints = {
+                @UniqueConstraint(columnNames = {"student_id", "course_id"})
+        })
 public class Enrollment {
 
     @Id
@@ -34,6 +37,7 @@ public class Enrollment {
     private LocalDate enrollmentDate;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private EnrollmentStatus enrollmentStatus = EnrollmentStatus.ACTIVE;
 
     @PrePersist

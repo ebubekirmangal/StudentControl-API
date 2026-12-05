@@ -16,7 +16,12 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "assignment_submissions")
+@Table(name = "assignment_submissions",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        columnNames = {"student_id", "assignment_id"}
+                )
+        })
 public class AssignmentSubmission {
 
     @Id
@@ -33,7 +38,6 @@ public class AssignmentSubmission {
 
     private String submissionUrl;
 
-    @Column(nullable = false, updatable = false)
     private LocalDateTime submittedAt;
 
     private Integer score;
@@ -42,14 +46,11 @@ public class AssignmentSubmission {
     private String feedback;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private StudentSubmissionStatus studentStatus;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private TeacherReviewStatus teacherStatus;
-
-    @PrePersist
-    protected void onCreate() {
-        submittedAt = LocalDateTime.now();
-    }
 
 }

@@ -18,8 +18,6 @@ public interface EnrollmentMapper {
 
     @Mapping(target = "studentId", source = "student.id")
     @Mapping(target = "courseId", source = "course.id")
-    @Mapping(target = "studentName",
-            expression = "java(enrollment.getStudent().getFirstName() + \" \" + enrollment.getStudent().getLastName())")
     @Mapping(target = "courseName", source = "course.name")
     EnrollmentResponse toResponse(Enrollment enrollment);
 

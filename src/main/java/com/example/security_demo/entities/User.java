@@ -34,8 +34,15 @@ public class User implements UserDetails {
 
     private String password;
 
+    @Column(length = 20)
+    private String phone;
+
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private Role role;
+
+    @Column(nullable = false)
+    private boolean enabled = true;
 
     @OneToOne(mappedBy = "user", fetch = FetchType.LAZY)
     private Student student;
@@ -71,6 +78,6 @@ public class User implements UserDetails {
 
     @Override
     public boolean isEnabled() {
-        return true;
+        return enabled;
     }
 }

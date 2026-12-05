@@ -1,5 +1,6 @@
 package com.example.security_demo.entities;
 
+import com.example.security_demo.entities.enums.CourseType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -34,6 +35,12 @@ public class Course {
     private String semester;// akademik dönem
 
     private Boolean active = true;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private CourseType courseType;
+
+    private Integer maxStudents;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;

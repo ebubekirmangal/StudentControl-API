@@ -26,6 +26,7 @@ public class CourseResource {
     @JoinColumn(name = "course_id", nullable = false)
     private Course course;
 
+    @Column(nullable = false)
     private String title;
 
     @Column(length = 1000)
@@ -34,6 +35,7 @@ public class CourseResource {
     private String resourceUrl;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private ResourceType resourceType;
 
     @Column(nullable = false, updatable = false)

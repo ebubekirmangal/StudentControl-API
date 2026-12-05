@@ -12,13 +12,5 @@ public class StudentCreateRequest {
     @NotNull
     private Long userId;
 
-    @NotBlank
-    private String firstName;
-
-    @NotBlank
-    private String lastName;
-
-    private String phone;
-
     private String department;
 }

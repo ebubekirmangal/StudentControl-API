@@ -8,11 +8,5 @@ import lombok.Setter;
 @Setter
 public class StudentUpdateRequest {
 
-    private String firstName;
-
-    private String lastName;
-
-    private String phone;
-
     private String department;
 }
