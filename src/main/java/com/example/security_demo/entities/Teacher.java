@@ -30,7 +30,7 @@ public class Teacher {
     private List<CourseTeacher> courseTeachers = new ArrayList<>();
 
     @OneToMany(mappedBy = "teacher")
-    private List<CourseDate> courseDates = new ArrayList<>();
+    private List<LessonSession> lessonSessions = new ArrayList<>();
 
     @Column(length = 100)
     private String branch;

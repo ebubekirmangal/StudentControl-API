@@ -1,9 +1,6 @@
-package com.example.security_demo.services.dtos.requests.course_date;
+package com.example.security_demo.services.dtos.response.lesson_session;
 
 import com.example.security_demo.entities.enums.CourseDateStatus;
-import jakarta.persistence.Column;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -11,25 +8,28 @@ import java.time.LocalDateTime;
 
 @Getter
 @Setter
-public class CourseDateCreateRequest {
+public class LessonSessionResponse {
 
-    @NotNull
+    private Long id;
+
     private Long courseId;
+    private String courseName;
 
-    @NotNull
     private Long teacherId;
+    private String teacherFullName;
+    private String teacherBranch;
 
-    @NotBlank
     private String title;
 
     private String description;
 
-    @NotNull
     private LocalDateTime startDateTime;
-
-    @NotNull
     private LocalDateTime endDateTime;
 
     private String meetingLink;
+
+    private LocalDateTime createdAt;
+
+    private CourseDateStatus courseDateStatus;
 
 }

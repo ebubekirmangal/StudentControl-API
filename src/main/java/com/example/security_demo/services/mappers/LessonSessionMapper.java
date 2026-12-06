@@ -1,36 +1,36 @@
 package com.example.security_demo.services.mappers;
 
-import com.example.security_demo.entities.CourseDate;
-import com.example.security_demo.services.dtos.requests.course_date.CourseDateCreateRequest;
-import com.example.security_demo.services.dtos.requests.course_date.CourseDateUpdateRequest;
-import com.example.security_demo.services.dtos.response.course_date.CourseDateResponse;
+import com.example.security_demo.entities.LessonSession;
+import com.example.security_demo.services.dtos.requests.lesson_session.LessonSessionCreateRequest;
+import com.example.security_demo.services.dtos.requests.lesson_session.LessonSessionUpdateRequest;
+import com.example.security_demo.services.dtos.response.lesson_session.LessonSessionResponse;
 import org.mapstruct.*;
 
 @Mapper(componentModel = "spring")
-public interface CourseDateMapper {
+public interface LessonSessionMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "course", ignore = true)
     @Mapping(target = "teacher", ignore = true)
-    @Mapping(target = "courseDateStudents", ignore = true)
-    CourseDate toEntity(CourseDateCreateRequest request);
+    @Mapping(target = "lessonSessionStudents", ignore = true)
+    LessonSession toEntity(LessonSessionCreateRequest request);
 
     @Mapping(target = "courseId",source = "course.id")
     @Mapping(target = "courseName", source = "course.courseDefinition.name")
     @Mapping(target = "teacherId", source = "teacher.id")
     @Mapping(
             target = "teacherFullName",
-            expression = "java(courseDate.getTeacher().getUser().getFirstName() + \" \" + courseDate.getTeacher().getUser().getLastName())"
+            expression = "java(lessonSession.getTeacher().getUser().getFirstName() + \" \" + lessonSession.getTeacher().getUser().getLastName())"
     )
     @Mapping(target = "teacherBranch", source = "teacher.branch")
-    CourseDateResponse toResponse(CourseDate courseDate);
+    LessonSessionResponse toResponse(LessonSession lessonSession);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "course", ignore = true)
     @Mapping(target = "teacher", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
-    @Mapping(target = "courseDateStudents", ignore = true)
-    void updateEntity(CourseDateUpdateRequest request, @MappingTarget CourseDate courseDate);
+    @Mapping(target = "lessonSessionStudents", ignore = true)
+    void updateEntity(LessonSessionUpdateRequest request, @MappingTarget LessonSession lessonSession);
 }

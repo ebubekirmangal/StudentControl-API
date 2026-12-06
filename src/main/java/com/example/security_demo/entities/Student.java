@@ -6,7 +6,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -42,7 +41,7 @@ public class Student {
     private List<AssignmentSubmission> submissions = new ArrayList<>();
 
     @OneToMany(mappedBy = "student")
-    private List<CourseDateStudent> courseDateStudents = new ArrayList<>();
+    private List<LessonSessionStudent> lessonSessionStudents = new ArrayList<>();
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();

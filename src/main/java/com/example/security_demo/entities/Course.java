@@ -7,7 +7,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,7 +40,7 @@ public class Course {
     private List<Enrollment> enrollments = new ArrayList<>();
 
     @OneToMany(mappedBy = "course")
-    private List<CourseDate> courseDates = new ArrayList<>();
+    private List<LessonSession> lessonSessions = new ArrayList<>();
 
     @OneToMany(mappedBy = "course")
     private List<Assignment> assignments = new ArrayList<>();

@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
         uniqueConstraints = {
                 @UniqueConstraint(columnNames = {"student_id", "course_date_id"})
         })
-public class CourseDateStudent {
+public class LessonSessionStudent {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -27,7 +27,7 @@ public class CourseDateStudent {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "course_date_id", nullable = false)
-    private CourseDate courseDate;
+    private LessonSession lessonSession;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

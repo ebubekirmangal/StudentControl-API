@@ -15,7 +15,7 @@ public interface StudentMapper {
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "enrollments", ignore = true)
     @Mapping(target = "submissions", ignore = true)
-    @Mapping(target = "courseDateStudents", ignore = true)
+    @Mapping(target = "lessonSessionStudents", ignore = true)
     Student toEntity(StudentCreateRequest request);
 
     @Mapping(target = "userId", source = "user.id")
@@ -32,7 +32,7 @@ public interface StudentMapper {
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "enrollments", ignore = true)
     @Mapping(target = "submissions", ignore = true)
-    @Mapping(target = "courseDateStudents", ignore = true)
+    @Mapping(target = "lessonSessionStudents", ignore = true)
     void updateEntity(
             StudentUpdateRequest request,
             @MappingTarget Student student

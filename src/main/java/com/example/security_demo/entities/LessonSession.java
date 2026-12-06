@@ -7,7 +7,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,7 +17,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "course_dates")
-public class CourseDate {
+public class LessonSession {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -33,7 +32,7 @@ public class CourseDate {
     private Teacher teacher;
 
     @OneToMany(mappedBy = "courseDate")
-    private List<CourseDateStudent> courseDateStudents = new ArrayList<>();
+    private List<LessonSessionStudent> lessonSessionStudents = new ArrayList<>();
 
     private String title;
 
