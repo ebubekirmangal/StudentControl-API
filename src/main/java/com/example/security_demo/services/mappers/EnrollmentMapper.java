@@ -22,7 +22,7 @@ public interface EnrollmentMapper {
             expression = "java(enrollment.getStudent().getUser().getFirstName() + \" \" + enrollment.getStudent().getUser().getLastName())"
     )
     @Mapping(target = "courseId", source = "course.id")
-    @Mapping(target = "courseName", source = "course.name")
+    @Mapping(target = "courseName", source = "course.courseDefinition.name")
     EnrollmentResponse toResponse(Enrollment enrollment);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)

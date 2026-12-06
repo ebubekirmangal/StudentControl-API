@@ -1,0 +1,49 @@
+package com.example.security_demo.controllers;
+
+import com.example.security_demo.services.abstracts.CourseDefinitionService;
+import com.example.security_demo.services.dtos.requests.course_definition.CourseDefinitionCreateRequest;
+import com.example.security_demo.services.dtos.requests.course_definition.CourseDefinitionUpdateRequest;
+import com.example.security_demo.services.dtos.response.course_definition.CourseDefinitionResponse;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/courseDefinitions")
+@RequiredArgsConstructor
+public class CourseDefinitionController {
+
+    private final CourseDefinitionService courseDefinitionService;
+
+    @PostMapping("/create")
+    @ResponseStatus(HttpStatus.CREATED)
+    public CourseDefinitionResponse createCourseDefinition(@RequestBody @Valid CourseDefinitionCreateRequest request){
+        return courseDefinitionService.createCourseDefinition(request);
+    }
+
+    @GetMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    public CourseDefinitionResponse getCourseDefinitionById(@PathVariable Long id){
+        return courseDefinitionService.getCourseDefinitionById(id);
+    }
+
+    @GetMapping("/allCourses")
+    @ResponseStatus(HttpStatus.OK)
+    public List<CourseDefinitionResponse> getAllCourseDefinitions() {
+        return courseDefinitionService.getAllCourseDefinitions();
+    }
+    @PatchMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    public CourseDefinitionResponse updateCourseDefinition(@PathVariable Long id, @RequestBody @Valid CourseDefinitionUpdateRequest request) {
+        return courseDefinitionService.updateCourseDefinition(id, request);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteCourseDefinition(@PathVariable Long id) {
+        courseDefinitionService.deleteCourseDefinition(id);
+    }
+}

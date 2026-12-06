@@ -13,10 +13,11 @@ public interface CourseDateMapper {
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "course", ignore = true)
     @Mapping(target = "teacher", ignore = true)
+    @Mapping(target = "courseDateStudents", ignore = true)
     CourseDate toEntity(CourseDateCreateRequest request);
 
     @Mapping(target = "courseId",source = "course.id")
-    @Mapping(target = "courseName", source = "course.name")
+    @Mapping(target = "courseName", source = "course.courseDefinition.name")
     @Mapping(target = "teacherId", source = "teacher.id")
     @Mapping(
             target = "teacherFullName",
@@ -30,5 +31,6 @@ public interface CourseDateMapper {
     @Mapping(target = "course", ignore = true)
     @Mapping(target = "teacher", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
-    void updateEntity(CourseDateUpdateRequest request, @MappingTarget CourseDate course);
+    @Mapping(target = "courseDateStudents", ignore = true)
+    void updateEntity(CourseDateUpdateRequest request, @MappingTarget CourseDate courseDate);
 }

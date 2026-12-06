@@ -8,9 +8,9 @@ import java.util.Optional;
 
 public interface CourseRepository extends JpaRepository<Course, Long> {
 
-    Optional<Course> findByCode(String code);
-
-    boolean existsByCode(String code);
+//    Optional<Course> findByCode(String code);
+//
+//    boolean existsByCode(String code);
 
     List<Course> findAllByActiveTrue();
 }

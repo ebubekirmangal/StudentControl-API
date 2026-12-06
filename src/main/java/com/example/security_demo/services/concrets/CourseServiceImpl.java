@@ -1,6 +1,8 @@
 package com.example.security_demo.services.concrets;
 
 import com.example.security_demo.entities.Course;
+import com.example.security_demo.entities.CourseDefinition;
+import com.example.security_demo.repositories.CourseDefinitionRepository;
 import com.example.security_demo.repositories.CourseRepository;
 import com.example.security_demo.services.abstracts.CourseService;
 import com.example.security_demo.services.dtos.requests.course.CourseCreateRequest;
@@ -19,6 +21,7 @@ import java.util.List;
 public class CourseServiceImpl implements CourseService {
 
     private final CourseRepository courseRepository;
+    private final CourseDefinitionRepository courseDefinitionRepository;
     private final CourseMapper courseMapper;
 
 
@@ -26,11 +29,11 @@ public class CourseServiceImpl implements CourseService {
     @Transactional
     public CourseResponse createCourse(CourseCreateRequest request) {
 
-        if (courseRepository.existsByCode(request.getCode())){
-           throw new RuntimeException("this course code is registered");
-        }
+        CourseDefinition definition = courseDefinitionRepository.findById(request.getCourseDefinitionId())
+                .orElseThrow(()->new RuntimeException("courseDefinitionId not found"));
 
         Course newCourse = courseMapper.toEntity(request);
+        newCourse.setCourseDefinition(definition);
 
         Course savedCourse =courseRepository.save(newCourse);
 
@@ -62,16 +65,10 @@ public class CourseServiceImpl implements CourseService {
         Course course = courseRepository.findById(id)
                 .orElseThrow(()->new RuntimeException("Course not found"));
 
-        if (request.getCode() != null
-                && !request.getCode().equals(course.getCode())
-                && courseRepository.existsByCode(request.getCode())) {
 
-            throw new RuntimeException("This course code is already registered");
-        }
 
-        if (request.getName() == null
-                && request.getCode() == null
-                && request.getDescription() == null
+        if (request.getMaxStudents() == null
+                && request.getCourseType() == null
                 && request.getSemester() == null
                 && request.getActive() == null) {
 

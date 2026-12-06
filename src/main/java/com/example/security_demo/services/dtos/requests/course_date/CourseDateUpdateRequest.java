@@ -1,5 +1,6 @@
 package com.example.security_demo.services.dtos.requests.course_date;
 
+import com.example.security_demo.entities.enums.CourseDateStatus;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -22,4 +23,6 @@ public class CourseDateUpdateRequest {
     private LocalDateTime endDateTime;
 
     private String meetingLink;
+
+    private CourseDateStatus courseDateStatus;
 }
