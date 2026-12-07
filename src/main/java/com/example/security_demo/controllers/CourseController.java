@@ -30,7 +30,7 @@ public class CourseController {
         return courseService.getCourseById(id);
     }
 
-    @GetMapping("/allCourses")
+    @GetMapping("/all-courses")
     @ResponseStatus(HttpStatus.OK)
     public List<CourseResponse> getAllCourses() {
         return courseService.getAllCourses();

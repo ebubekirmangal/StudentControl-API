@@ -40,7 +40,7 @@ public class EnrollmentController {
         return enrollmentService.getEnrollmentsByCourseId(courseId);
     }
 
-    @GetMapping("/allEnrollments")
+    @GetMapping("/all-enrollments")
     @ResponseStatus(HttpStatus.OK)
     public List<EnrollmentResponse> getAllEnrollments() {
         return enrollmentService.getAllEnrollments();

@@ -1,4 +1,4 @@
-package com.example.security_demo.services.dtos.requests;
+package com.example.security_demo.services.dtos.requests.user;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -9,13 +9,9 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class RegisterRequest {
+public class AuthenticationRequest {
 
     private String email;
 
     private String password;
-
-    private String firstName;
-
-    private String lastName;
 }

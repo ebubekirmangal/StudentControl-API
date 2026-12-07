@@ -30,7 +30,7 @@ public class StudentController {
         return studentService.getStudentById(id);
     }
 
-    @GetMapping("/allStudents")
+    @GetMapping("/all-students")
     @ResponseStatus(HttpStatus.OK)
     public List<StudentResponse> getAllStudents() {
         return studentService.getAllStudents();

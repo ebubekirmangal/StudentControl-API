@@ -33,7 +33,7 @@ public class TeacherController {
         return teacherService.getTeacherById(id);
     }
 
-    @GetMapping("/allStudents")
+    @GetMapping("/all-teachers")
     @ResponseStatus(HttpStatus.OK)
     public List<TeacherResponse> getAllTeachers() {
         return teacherService.getAllTeachers();
