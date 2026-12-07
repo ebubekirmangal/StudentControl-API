@@ -31,7 +31,7 @@ public class LessonSession {
     @JoinColumn(name = "teacher_id", nullable = false)
     private Teacher teacher;
 
-    @OneToMany(mappedBy = "courseDate")
+    @OneToMany(mappedBy = "lessonSession")
     private List<LessonSessionStudent> lessonSessionStudents = new ArrayList<>();
 
     private String title;

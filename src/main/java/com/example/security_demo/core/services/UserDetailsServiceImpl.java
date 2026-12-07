@@ -1,4 +1,4 @@
-package com.example.security_demo.services.concrets;
+package com.example.security_demo.core.services;
 
 import com.example.security_demo.repositories.UserRepository;
 import lombok.RequiredArgsConstructor;

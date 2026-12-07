@@ -38,9 +38,6 @@ public class StudentServiceImpl implements StudentService {
         if (user.getRole() != Role.STUDENT) {
             throw new RuntimeException("User must have STUDENT role");
         }
-        if (studentRepository.findByUser_Id(request.getUserId()).isPresent()){
-            throw new RuntimeException("Student already exists for this user");
-        }
         Student newStudent  =studentMapper.toEntity(request);
         newStudent.setStudentNumber(user.getId().toString());
         newStudent.setUser(user);
