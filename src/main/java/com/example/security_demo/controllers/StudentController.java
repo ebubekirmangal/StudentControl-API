@@ -7,6 +7,7 @@ import com.example.security_demo.services.dtos.response.student.StudentResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,6 +19,7 @@ public class StudentController {
 
     private final StudentService studentService;
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/create")
     @ResponseStatus(HttpStatus.CREATED)
     public StudentResponse createStudent(@RequestBody @Valid StudentCreateRequest request){

@@ -10,6 +10,7 @@ import com.example.security_demo.services.dtos.response.teacher.TeacherResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,6 +22,7 @@ public class TeacherController {
 
     private final TeacherService teacherService;
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/create")
     @ResponseStatus(HttpStatus.CREATED)
     public TeacherResponse createTeacher(@RequestBody @Valid TeacherCreateRequest request){

@@ -56,6 +56,13 @@ public class JWTFilter extends OncePerRequestFilter {
 
                 SecurityContextHolder.getContext()
                         .setAuthentication(authToken);
+                System.out.println("AUTHENTICATED: " +
+                        SecurityContextHolder.getContext()
+                                .getAuthentication().isAuthenticated());
+
+                System.out.println("AUTHORITIES: " +
+                        SecurityContextHolder.getContext()
+                                .getAuthentication().getAuthorities());
             }
         }
 

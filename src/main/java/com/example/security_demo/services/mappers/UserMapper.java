@@ -8,12 +8,6 @@ import org.mapstruct.*;
 @Mapper(componentModel = "spring")
 public interface UserMapper {
 
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "password", ignore = true)
-    @Mapping(target = "role", ignore = true)
-    @Mapping(target = "enabled", ignore = true)
-    @Mapping(target = "student", ignore = true)
-    @Mapping(target = "teacher", ignore = true)
     UserResponse toResponse(User user);
 
 

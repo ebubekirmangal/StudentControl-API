@@ -1,14 +1,14 @@
 package com.example.security_demo.services.abstracts;
 
 import com.example.security_demo.services.dtos.response.course.CourseResponse;
-import com.example.security_demo.services.dtos.response.course_teacher.CourseTeacherResponse;
-import com.example.security_demo.services.dtos.response.course_teacher.TeacherInfoResponse;
+import com.example.security_demo.services.dtos.response.teacher_assignment.TeacherAssignmentResponse;
+import com.example.security_demo.services.dtos.response.teacher_assignment.TeacherInfoResponse;
 
 import java.util.List;
 
-public interface CourseTeacherService {
+public interface TeacherAssignmentService {
 
-    CourseTeacherResponse assignTeacherToCourse(Long courseId, Long teacherId);
+    TeacherAssignmentResponse assignTeacherToCourse(Long courseId, Long teacherId);
 
     void removeTeacherFromCourse(Long courseId, Long teacherId);
 

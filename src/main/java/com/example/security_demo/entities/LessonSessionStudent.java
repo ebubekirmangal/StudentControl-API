@@ -11,9 +11,9 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "course_date_students",
+@Table(name = "lesson_session_students",
         uniqueConstraints = {
-                @UniqueConstraint(columnNames = {"student_id", "course_date_id"})
+                @UniqueConstraint(columnNames = {"student_id", "lesson_session_id"})
         })
 public class LessonSessionStudent {
 

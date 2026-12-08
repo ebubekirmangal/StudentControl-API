@@ -1,9 +1,13 @@
 package com.example.security_demo.services.concrets;
 
+import com.example.security_demo.core.exceptions.BusinessException;
+import com.example.security_demo.core.exceptions.ResourceNotFoundException;
 import com.example.security_demo.entities.Course;
 import com.example.security_demo.entities.CourseDefinition;
+import com.example.security_demo.entities.enums.EnrollmentStatus;
 import com.example.security_demo.repositories.CourseDefinitionRepository;
 import com.example.security_demo.repositories.CourseRepository;
+import com.example.security_demo.repositories.EnrollmentRepository;
 import com.example.security_demo.services.abstracts.CourseService;
 import com.example.security_demo.services.dtos.requests.course.CourseCreateRequest;
 import com.example.security_demo.services.dtos.requests.course.CourseUpdateRequest;
@@ -13,7 +17,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -23,14 +26,14 @@ public class CourseServiceImpl implements CourseService {
     private final CourseRepository courseRepository;
     private final CourseDefinitionRepository courseDefinitionRepository;
     private final CourseMapper courseMapper;
-
+    private final EnrollmentRepository enrollmentRepository;
 
     @Override
     @Transactional
     public CourseResponse createCourse(CourseCreateRequest request) {
 
         CourseDefinition definition = courseDefinitionRepository.findById(request.getCourseDefinitionId())
-                .orElseThrow(()->new RuntimeException("courseDefinitionId not found"));
+                .orElseThrow(()->new ResourceNotFoundException("courseDefinitionId not found"));
 
         Course newCourse = courseMapper.toEntity(request);
         newCourse.setCourseDefinition(definition);
@@ -45,7 +48,7 @@ public class CourseServiceImpl implements CourseService {
     public CourseResponse getCourseById(Long id) {
 
         Course course =courseRepository.findById(id)
-                .orElseThrow(()->new RuntimeException("Course not found"));
+                .orElseThrow(()->new ResourceNotFoundException("Course not found"));
 
         return courseMapper.toResponse(course);
     }
@@ -62,17 +65,27 @@ public class CourseServiceImpl implements CourseService {
     @Override
     @Transactional
     public CourseResponse updateCourse(Long id, CourseUpdateRequest request) {
+
         Course course = courseRepository.findById(id)
-                .orElseThrow(()->new RuntimeException("Course not found"));
-
-
+                .orElseThrow(()->new ResourceNotFoundException("Course not found"));
 
         if (request.getMaxStudents() == null
                 && request.getCourseType() == null
                 && request.getSemester() == null
                 && request.getActive() == null) {
 
-            throw new RuntimeException("At least one field must be provided");
+            throw new BusinessException("At least one field must be provided");
+        }
+        if(course.getMaxStudents() != null){
+
+            long activeStudentCount = enrollmentRepository.countByCourse_IdAndStatus(course.getId(), EnrollmentStatus.ACTIVE);
+
+            if (request.getMaxStudents() < activeStudentCount) {
+                throw new BusinessException(
+                        "Maximum student capacity cannot be lower than the current active student count. " +
+                                "Current active students: " + activeStudentCount
+                );
+            }
         }
 
         courseMapper.updateEntity(request,course);
@@ -84,7 +97,8 @@ public class CourseServiceImpl implements CourseService {
     @Transactional
     public void deleteCourse(Long id) {
         Course course = courseRepository.findById(id)
-                .orElseThrow(()->new RuntimeException("Course not found"));
+                .orElseThrow(()->new ResourceNotFoundException("Course not found"));
         courseRepository.delete(course);
+        //TODO:- Enrollment,TeacherAssignment,LessonSession ilişkili silmeye dikkat et burada yapılmadı
     }
 }

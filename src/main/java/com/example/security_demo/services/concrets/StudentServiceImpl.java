@@ -1,5 +1,7 @@
 package com.example.security_demo.services.concrets;
 
+import com.example.security_demo.core.exceptions.DuplicateResourceException;
+import com.example.security_demo.core.exceptions.ResourceNotFoundException;
 import com.example.security_demo.entities.Student;
 import com.example.security_demo.entities.User;
 import com.example.security_demo.entities.enums.Role;
@@ -11,6 +13,7 @@ import com.example.security_demo.services.dtos.requests.student.StudentUpdateReq
 import com.example.security_demo.services.dtos.response.student.StudentResponse;
 import com.example.security_demo.services.mappers.StudentMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,34 +26,46 @@ public class StudentServiceImpl implements StudentService {
     private final StudentRepository studentRepository;
     private final UserRepository userRepository;
     private final StudentMapper studentMapper;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     @Transactional
     public StudentResponse createStudent(StudentCreateRequest request) {
 
-
-        User user = userRepository.findById(request.getUserId())
-                .orElseThrow(()-> new RuntimeException("user not found"));
-
-        if(studentRepository.findByUser_Id(user.getId()).isPresent()){
-            throw new RuntimeException("Student already exists for this user");
+        if (userRepository.existsByEmail(request.getEmail())) {
+            throw new DuplicateResourceException("Email already registered");
         }
-        if (user.getRole() != Role.STUDENT) {
-            throw new RuntimeException("User must have STUDENT role");
-        }
-        Student newStudent  =studentMapper.toEntity(request);
-        newStudent.setStudentNumber(user.getId().toString());
-        newStudent.setUser(user);
 
+        User user = new User();
 
-        return studentMapper.toResponse(studentRepository.save(newStudent));
+        user.setFirstName(request.getFirstName());
+        user.setLastName(request.getLastName());
+        user.setEmail(request.getEmail());
+        user.setPhone(request.getPhone());
+
+        user.setPassword(
+                passwordEncoder.encode(request.getPassword())
+        );
+
+        user.setRole(Role.STUDENT);
+        user.setEnabled(true);
+
+        User savedUser =userRepository.save(user);
+
+        Student student = studentMapper.toEntity(request);
+        student.setStudentNumber(String.valueOf(savedUser.getId()));
+        student.setUser(user);
+
+        Student savedStudent = studentRepository.save(student);
+
+        return studentMapper.toResponse(savedStudent);
     }
 
     @Override
     @Transactional(readOnly = true)
     public StudentResponse getStudentById(Long id) {
         Student student =studentRepository.findById(id)
-                .orElseThrow(()-> new RuntimeException("Student not found"));
+                .orElseThrow(()-> new ResourceNotFoundException("Student not found"));
         return studentMapper.toResponse(student);
     }
 
@@ -67,7 +82,7 @@ public class StudentServiceImpl implements StudentService {
     public StudentResponse updateStudent(Long id, StudentUpdateRequest request) {
 
        Student student = studentRepository.findById(id)
-               .orElseThrow(()-> new RuntimeException("student not found"));
+               .orElseThrow(()-> new ResourceNotFoundException("student not found"));
        studentMapper.updateEntity(request,student);
        return studentMapper.toResponse(student);
     }
@@ -76,7 +91,7 @@ public class StudentServiceImpl implements StudentService {
     @Transactional
     public void deleteStudent(Long id) {
         Student student = studentRepository.findById(id)
-                .orElseThrow(()-> new RuntimeException("There are no students to begin with"));
-        studentRepository.delete(student);
+                .orElseThrow(()-> new ResourceNotFoundException("student not found"));
+        studentRepository.delete(student); //TODO: öğrenci silincek ama user kalıcak sadece aktifliğini değiştirmek yeterli olabilir
     }
 }

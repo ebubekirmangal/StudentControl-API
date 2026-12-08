@@ -16,7 +16,7 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "course_dates")
+@Table(name = "lesson_session")
 public class LessonSession {
 
     @Id

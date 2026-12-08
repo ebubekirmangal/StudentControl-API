@@ -19,39 +19,9 @@ import java.util.Optional;
 public class AuthenticationService {
 
     private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JWTService jwtService;
 
-    public AuthenticationResponse register(RegisterRequest request) {
-
-        Optional<User> user =
-                userRepository.findByEmail(request.getEmail());
-
-        if (user.isPresent()) {
-            throw new RuntimeException("Kullanıcı zaten kayıtlı");
-        }
-
-        User newUser = new User();
-
-        newUser.setFirstName(request.getFirstName());
-        newUser.setLastName(request.getLastName());
-        newUser.setEmail(request.getEmail());
-
-        newUser.setPassword(
-                passwordEncoder.encode(request.getPassword())
-        );
-
-        newUser.setRole(Role.STUDENT);
-
-        userRepository.save(newUser);
-
-        String jwt = jwtService.generateToken(newUser);
-
-        return AuthenticationResponse.builder()
-                .token(jwt)
-                .build();
-    }
 
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
 

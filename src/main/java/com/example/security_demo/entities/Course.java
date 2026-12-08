@@ -49,7 +49,7 @@ public class Course {
     private List<CourseResource> courseResources = new ArrayList<>();
 
     @OneToMany(mappedBy = "course")
-    private List<CourseTeacher> courseTeachers = new ArrayList<>();
+    private List<TeacherAssignment> teacherAssignments = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "course_definition_id", nullable = false)

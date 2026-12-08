@@ -15,14 +15,6 @@ public class AuthenticationController {
 
     private final AuthenticationService authenticationService;
 
-    @PostMapping("/register")
-    @ResponseStatus(HttpStatus.CREATED)
-    public AuthenticationResponse register(
-            @RequestBody  RegisterRequest request
-    ) {
-        return authenticationService.register(request);
-    }
-
     @PostMapping("/login")
     public AuthenticationResponse authenticate(
             @RequestBody  AuthenticationRequest request

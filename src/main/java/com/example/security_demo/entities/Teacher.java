@@ -27,7 +27,7 @@ public class Teacher {
     private User user;
 
     @OneToMany(mappedBy = "teacher")
-    private List<CourseTeacher> courseTeachers = new ArrayList<>();
+    private List<TeacherAssignment> teacherAssignments = new ArrayList<>();
 
     @OneToMany(mappedBy = "teacher")
     private List<LessonSession> lessonSessions = new ArrayList<>();

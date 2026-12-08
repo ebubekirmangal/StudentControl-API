@@ -1,6 +1,8 @@
 package com.example.security_demo.services.concrets;
 
-import com.example.security_demo.entities.Course;
+import com.example.security_demo.core.exceptions.BusinessException;
+import com.example.security_demo.core.exceptions.DuplicateResourceException;
+import com.example.security_demo.core.exceptions.ResourceNotFoundException;
 import com.example.security_demo.entities.CourseDefinition;
 import com.example.security_demo.repositories.CourseDefinitionRepository;
 import com.example.security_demo.services.abstracts.CourseDefinitionService;
@@ -26,7 +28,7 @@ public class CourseDefinitionServiceImpl implements CourseDefinitionService {
     public CourseDefinitionResponse createCourseDefinition(CourseDefinitionCreateRequest request) {
 
         if(courseDefinitionRepository.existsByCode(request.getCode())){
-            throw new RuntimeException("This code is already registered.");
+            throw new DuplicateResourceException("This code is already registered.");
         }
 
         CourseDefinition courseDefinition = courseDefinitionMapper.toEntity(request);
@@ -41,7 +43,7 @@ public class CourseDefinitionServiceImpl implements CourseDefinitionService {
     public CourseDefinitionResponse getCourseDefinitionById(Long id) {
 
         CourseDefinition courseDefinition = courseDefinitionRepository.findById(id)
-                .orElseThrow(()-> new RuntimeException("courseDefinition id not found"));
+                .orElseThrow(()-> new ResourceNotFoundException("courseDefinition id not found"));
 
 
         return courseDefinitionMapper.toResponse(courseDefinition);
@@ -61,20 +63,20 @@ public class CourseDefinitionServiceImpl implements CourseDefinitionService {
     public CourseDefinitionResponse updateCourseDefinition(Long id, CourseDefinitionUpdateRequest request) {
 
         CourseDefinition courseDefinition = courseDefinitionRepository.findById(id)
-                .orElseThrow(()-> new RuntimeException("courseDefinition id not found"));
+                .orElseThrow(()-> new ResourceNotFoundException("course definition not found"));
 
         if (request.getCode() != null
                 && !request.getCode().equals(courseDefinition.getCode())
                 && courseDefinitionRepository.existsByCode(request.getCode())) {
 
-            throw new RuntimeException("This course code is already registered");
+            throw new DuplicateResourceException("This course code is already registered");
         }
 
         if (request.getName() == null
                 && request.getCode() == null
                 && request.getDescription() == null) {
 
-            throw new RuntimeException("At least one field must be provided");
+            throw new BusinessException("At least one field must be provided");
         }
         courseDefinitionMapper.updateEntity(request,courseDefinition);
 
@@ -86,9 +88,9 @@ public class CourseDefinitionServiceImpl implements CourseDefinitionService {
     public void deleteCourseDefinition(Long id) {
 
         CourseDefinition courseDefinition = courseDefinitionRepository.findById(id)
-                .orElseThrow(()-> new RuntimeException("courseDefinition id not found"));
+                .orElseThrow(()-> new ResourceNotFoundException("courseDefinition id not found"));
         if (!courseDefinition.getCourses().isEmpty()) {
-            throw new RuntimeException(
+            throw new BusinessException(
                     "Cannot delete course definition because it has associated courses."
             );
         }

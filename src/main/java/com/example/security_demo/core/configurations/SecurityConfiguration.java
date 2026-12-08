@@ -61,7 +61,7 @@ public class SecurityConfiguration {
                                         "/v3/api-docs/**"
                                 ).permitAll()
 
-                                .requestMatchers("/api/students/**")
+                                .requestMatchers("/api/students/**","/api/enrollments/**")
                                 .hasAuthority("ADMIN")
 
                                 .requestMatchers("/manager/**")

@@ -25,7 +25,7 @@ public class UserController {
         return userService.getUserById(id);
     }
 
-    @GetMapping
+    @GetMapping("/all-users")
     @ResponseStatus(HttpStatus.OK)
     public List<UserResponse> getAllUsers() {
 

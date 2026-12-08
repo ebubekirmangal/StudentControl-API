@@ -20,7 +20,7 @@ import java.util.List;
 @AllArgsConstructor
 @Table(name = "users")
 public class User implements UserDetails {
-
+//TODO: öğrenciye ve öğretmene geçici password verilcek giriş yaptıktan sonra zorunlu olarak değiştirilmesi istencek ilk kayıt ve şifre admin tarafından yapılıyor
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
