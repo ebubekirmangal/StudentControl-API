@@ -78,7 +78,7 @@ public class CourseServiceImpl implements CourseService {
         }
         if(course.getMaxStudents() != null){
 
-            long activeStudentCount = enrollmentRepository.countByCourse_IdAndStatus(course.getId(), EnrollmentStatus.ACTIVE);
+            long activeStudentCount = enrollmentRepository.countByCourse_IdAndEnrollmentStatus(course.getId(), EnrollmentStatus.ACTIVE);
 
             if (request.getMaxStudents() < activeStudentCount) {
                 throw new BusinessException(

@@ -45,7 +45,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                 request.getStudentId(), request.getCourseId())) {
             throw new DuplicateResourceException("Student is already enrolled in this course");
         }
-        long activeStudentCount = enrollmentRepository.countByCourse_IdAndStatus(course.getId(), EnrollmentStatus.ACTIVE);
+        long activeStudentCount = enrollmentRepository.countByCourse_IdAndEnrollmentStatus(course.getId(), EnrollmentStatus.ACTIVE);
         if (activeStudentCount >= course.getMaxStudents()) {
             throw new BusinessException("Course capacity is full");
         }

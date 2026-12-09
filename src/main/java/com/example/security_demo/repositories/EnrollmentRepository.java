@@ -14,5 +14,5 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
 
     boolean existsByStudent_IdAndCourse_Id(Long studentId, Long courseId);
 
-    long countByCourse_IdAndStatus(Long courseId, EnrollmentStatus status);
+    long countByCourse_IdAndEnrollmentStatus(Long courseId, EnrollmentStatus enrollmentStatus);
 }
