@@ -8,18 +8,18 @@ import java.util.List;
 
 public interface LessonSessionService {
 
-    LessonSessionResponse createCourseDate(LessonSessionCreateRequest request);
+    LessonSessionResponse createLessonSession(LessonSessionCreateRequest request);
 
-    LessonSessionResponse getCourseDateById(Long id);
+    LessonSessionResponse getLessonSessionById(Long id);
 
-    List<LessonSessionResponse> getAllCourseDates();
+    List<LessonSessionResponse> getAllLessonSessions();
 
-    List<LessonSessionResponse> getCourseDatesByCourseId(Long courseId);
+    List<LessonSessionResponse> getLessonSessionsByCourseId(Long courseId);
 
-    LessonSessionResponse updateCourseDate(
+    LessonSessionResponse updateLessonSession(
             Long id,
             LessonSessionUpdateRequest request
     );
 
-    void deleteCourseDate(Long id);
+    void deleteLessonSession(Long id);
 }

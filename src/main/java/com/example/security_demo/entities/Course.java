@@ -39,8 +39,6 @@ public class Course {
     @OneToMany(mappedBy = "course")
     private List<Enrollment> enrollments = new ArrayList<>();
 
-    @OneToMany(mappedBy = "course")
-    private List<LessonSession> lessonSessions = new ArrayList<>();
 
     @OneToMany(mappedBy = "course")
     private List<Assignment> assignments = new ArrayList<>();

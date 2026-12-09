@@ -1,5 +1,6 @@
 package com.example.security_demo.services.dtos.requests.lesson_session;
 
+import com.example.security_demo.entities.enums.LessonDuration;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -12,10 +13,7 @@ import java.time.LocalDateTime;
 public class LessonSessionCreateRequest {
 
     @NotNull
-    private Long courseId;
-
-    @NotNull
-    private Long teacherId;
+    private Long teacherAssignmentId;
 
     @NotBlank
     private String title;
@@ -26,7 +24,7 @@ public class LessonSessionCreateRequest {
     private LocalDateTime startDateTime;
 
     @NotNull
-    private LocalDateTime endDateTime;
+    private LessonDuration lessonDuration;
 
     private String meetingLink;
 

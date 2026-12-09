@@ -1,7 +1,12 @@
 package com.example.security_demo.services.concrets;
 
-import com.example.security_demo.repositories.LessonSessionRepository;
+import com.example.security_demo.core.exceptions.BusinessException;
+import com.example.security_demo.core.exceptions.ResourceNotFoundException;
+import com.example.security_demo.entities.LessonSession;
+import com.example.security_demo.entities.TeacherAssignment;
 import com.example.security_demo.repositories.CourseRepository;
+import com.example.security_demo.repositories.LessonSessionRepository;
+import com.example.security_demo.repositories.TeacherAssignmentRepository;
 import com.example.security_demo.services.abstracts.LessonSessionService;
 import com.example.security_demo.services.dtos.requests.lesson_session.LessonSessionCreateRequest;
 import com.example.security_demo.services.dtos.requests.lesson_session.LessonSessionUpdateRequest;
@@ -9,7 +14,9 @@ import com.example.security_demo.services.dtos.response.lesson_session.LessonSes
 import com.example.security_demo.services.mappers.LessonSessionMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -18,36 +25,124 @@ public class LessonSessionServiceImpl implements LessonSessionService {
 
     private final LessonSessionRepository lessonSessionRepository;
     private final CourseRepository courseRepository;
+    private final TeacherAssignmentRepository teacherAssignmentRepository;
     private final LessonSessionMapper lessonSessionMapper;
 
 
     @Override
-    public LessonSessionResponse createCourseDate(LessonSessionCreateRequest request) {
-        return null;
+    @Transactional
+    public LessonSessionResponse createLessonSession(LessonSessionCreateRequest request) {
+
+        TeacherAssignment teacherAssignment = teacherAssignmentRepository.findById(request.getTeacherAssignmentId())
+                .orElseThrow(()-> new ResourceNotFoundException("Teacher assignment not found id :" + request.getTeacherAssignmentId()));
+
+        if(!request.getStartDateTime().isAfter(LocalDateTime.now())){
+            throw new BusinessException("Lesson must start in the future");
+        }
+
+        LessonSession lessonSession = lessonSessionMapper.toEntity(request);
+        lessonSession.setTeacherAssignment(teacherAssignment);
+
+        lessonSession.setEndDateTime(
+                request.getStartDateTime()
+                        .plusMinutes(request.getLessonDuration().getMinutes()));
+
+        if(lessonSessionRepository
+                .existsByTeacherAssignment_Teacher_IdAndStartDateTimeLessThanAndEndDateTimeGreaterThan(
+                        teacherAssignment.getTeacher().getId(),
+                        lessonSession.getEndDateTime(),
+                        request.getStartDateTime())){
+            throw new BusinessException("The classes overlap.");
+        }
+
+        LessonSession savedLessonSession =lessonSessionRepository.save(lessonSession);
+
+        return lessonSessionMapper.toResponse(savedLessonSession);
     }
 
     @Override
-    public LessonSessionResponse getCourseDateById(Long id) {
-        return null;
+    @Transactional(readOnly = true)
+    public LessonSessionResponse getLessonSessionById(Long id) {
+
+        LessonSession lessonSession = lessonSessionRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Lesson session not found id: " + id
+                ));
+
+        return lessonSessionMapper.toResponse(lessonSession);
     }
 
     @Override
-    public List<LessonSessionResponse> getAllCourseDates() {
-        return List.of();
+    @Transactional(readOnly = true)
+    public List<LessonSessionResponse> getAllLessonSessions() {
+
+        return lessonSessionRepository.findAll()
+                .stream()
+                .map(lessonSessionMapper::toResponse)
+                .toList();
     }
 
     @Override
-    public List<LessonSessionResponse> getCourseDatesByCourseId(Long courseId) {
-        return List.of();
+    @Transactional(readOnly = true)
+    public List<LessonSessionResponse> getLessonSessionsByCourseId(Long courseId) {
+
+        if (!courseRepository.existsById(courseId)) {
+            throw new ResourceNotFoundException(
+                    "Course not found id: " + courseId
+            );
+        }
+
+        return lessonSessionRepository.findAllByTeacherAssignment_Course_Id(courseId)
+                .stream()
+                .map(lessonSessionMapper::toResponse)
+                .toList();
     }
 
     @Override
-    public LessonSessionResponse updateCourseDate(Long id, LessonSessionUpdateRequest request) {
-        return null;
+    @Transactional
+    public LessonSessionResponse updateLessonSession(Long id, LessonSessionUpdateRequest request) {
+
+        LessonSession lessonSession = lessonSessionRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Lesson session not found id: " + id
+                ));
+
+        TeacherAssignment teacherAssignment = teacherAssignmentRepository
+                .findById(request.getTeacherAssignmentId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Teacher assignment not found id: " + request.getTeacherAssignmentId()
+                ));
+
+        if (!request.getStartDateTime().isAfter(LocalDateTime.now())) {
+            throw new BusinessException("Lesson must start in the future");
+        }
+
+        LocalDateTime newEndDateTime = request.getStartDateTime()
+                .plusMinutes(request.getLessonDuration().getMinutes());
+
+            if (lessonSessionRepository.existsByTeacherAssignment_Teacher_IdAndIdNotAndStartDateTimeLessThanAndEndDateTimeGreaterThan(teacherAssignment.getTeacher().getId(),id,newEndDateTime,request.getStartDateTime())) {
+                throw new BusinessException("The classes overlap.");
+            }
+
+
+        lessonSessionMapper.updateEntity(request, lessonSession);
+        lessonSession.setTeacherAssignment(teacherAssignment);
+        lessonSession.setEndDateTime(newEndDateTime);
+
+        LessonSession updatedLessonSession = lessonSessionRepository.save(lessonSession);
+
+        return lessonSessionMapper.toResponse(updatedLessonSession);
     }
 
     @Override
-    public void deleteCourseDate(Long id) {
+    @Transactional
+    public void deleteLessonSession(Long id) {
 
+        LessonSession lessonSession = lessonSessionRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Lesson session not found id: " + id
+                ));
+
+        lessonSessionRepository.delete(lessonSession);
     }
 }

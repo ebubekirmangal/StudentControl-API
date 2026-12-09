@@ -29,9 +29,6 @@ public class Teacher {
     @OneToMany(mappedBy = "teacher")
     private List<TeacherAssignment> teacherAssignments = new ArrayList<>();
 
-    @OneToMany(mappedBy = "teacher")
-    private List<LessonSession> lessonSessions = new ArrayList<>();
-
     @Column(length = 100)
     private String branch;
 

@@ -1,6 +1,7 @@
 package com.example.security_demo.services.dtos.response.lesson_session;
 
-import com.example.security_demo.entities.enums.CourseDateStatus;
+import com.example.security_demo.entities.enums.LessonDuration;
+import com.example.security_demo.entities.enums.LessonSessionStatus;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -30,6 +31,7 @@ public class LessonSessionResponse {
 
     private LocalDateTime createdAt;
 
-    private CourseDateStatus courseDateStatus;
+    private LessonSessionStatus lessonSessionStatus;
+    private LessonDuration lessonDuration;
 
 }

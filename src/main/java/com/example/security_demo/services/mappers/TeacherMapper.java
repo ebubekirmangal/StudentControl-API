@@ -13,7 +13,6 @@ public interface TeacherMapper {
     @Mapping(target = "user", ignore = true)
     @Mapping(target = "teacherAssignments", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
-    @Mapping(target = "lessonSessions", ignore = true)
     Teacher toEntity(TeacherCreateRequest request);
 
     @Mapping(target = "userId", source = "user.id")
@@ -27,7 +26,6 @@ public interface TeacherMapper {
     @Mapping(target = "user", ignore = true)
     @Mapping(target = "teacherAssignments", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
-    @Mapping(target = "lessonSessions", ignore = true)
     void updateEntity(
             TeacherUpdateRequest request,
             @MappingTarget Teacher teacher

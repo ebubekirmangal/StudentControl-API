@@ -1,6 +1,6 @@
 package com.example.security_demo.entities;
 
-import com.example.security_demo.entities.enums.CourseDateStatus;
+import com.example.security_demo.entities.enums.LessonSessionStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -24,12 +24,8 @@ public class LessonSession {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "course_id", nullable = false)
-    private Course course;
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "teacher_id", nullable = false)
-    private Teacher teacher;
+    @JoinColumn(name = "teacher_assignment_id", nullable = false)
+    private TeacherAssignment teacherAssignment;
 
     @OneToMany(mappedBy = "lessonSession")
     private List<LessonSessionStudent> lessonSessionStudents = new ArrayList<>();
@@ -52,7 +48,7 @@ public class LessonSession {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private CourseDateStatus courseDateStatus =CourseDateStatus.SCHEDULED;
+    private LessonSessionStatus lessonSessionStatus = LessonSessionStatus.SCHEDULED;
 
     @PrePersist
     protected void onCreate() {

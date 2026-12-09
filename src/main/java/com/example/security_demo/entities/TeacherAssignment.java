@@ -1,5 +1,6 @@
 package com.example.security_demo.entities;
 
+import com.example.security_demo.entities.enums.LessonDuration;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -7,6 +8,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Getter
@@ -33,8 +36,15 @@ public class TeacherAssignment {
     @JoinColumn(name = "teacher_id", nullable = false)
     private Teacher teacher;
 
+    @OneToMany(mappedBy = "teacherAssignment")
+    private List<LessonSession> lessonSessions = new ArrayList<>();
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime assignedAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private LessonDuration lessonDuration;
 
     @PrePersist
     protected void onCreate() {

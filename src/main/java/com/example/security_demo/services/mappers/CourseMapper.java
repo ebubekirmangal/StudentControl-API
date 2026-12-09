@@ -15,7 +15,6 @@ public interface CourseMapper {
     @Mapping(target = "active", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "enrollments", ignore = true)
-    @Mapping(target = "lessonSessions", ignore = true)
     @Mapping(target = "assignments", ignore = true)
     @Mapping(target = "courseResources", ignore = true)
     @Mapping(target = "teacherAssignments", ignore = true)
@@ -39,7 +38,6 @@ public interface CourseMapper {
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "enrollments", ignore = true)
-    @Mapping(target = "lessonSessions", ignore = true)
     @Mapping(target = "assignments", ignore = true)
     @Mapping(target = "courseDefinition", ignore = true)
     @Mapping(target = "courseResources", ignore = true)

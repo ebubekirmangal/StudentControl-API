@@ -11,26 +11,26 @@ public interface LessonSessionMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
-    @Mapping(target = "course", ignore = true)
-    @Mapping(target = "teacher", ignore = true)
+    @Mapping(target = "teacherAssignment", ignore = true)
     @Mapping(target = "lessonSessionStudents", ignore = true)
+    @Mapping(target = "endDateTime", ignore = true)
     LessonSession toEntity(LessonSessionCreateRequest request);
 
-    @Mapping(target = "courseId",source = "course.id")
-    @Mapping(target = "courseName", source = "course.courseDefinition.name")
-    @Mapping(target = "teacherId", source = "teacher.id")
+    @Mapping(target = "courseId",source = "teacherAssignment.course.id")
+    @Mapping(target = "courseName", source = "teacherAssignment.course.courseDefinition.name")
+    @Mapping(target = "teacherId", source = "teacherAssignment.teacher.id")
     @Mapping(
             target = "teacherFullName",
-            expression = "java(lessonSession.getTeacher().getUser().getFirstName() + \" \" + lessonSession.getTeacher().getUser().getLastName())"
+            expression = "java(lessonSession.getTeacherAssignment().getTeacher().getUser().getFirstName() + \" \" + lessonSession.getTeacherAssignment().getTeacher().getUser().getLastName())"
     )
-    @Mapping(target = "teacherBranch", source = "teacher.branch")
+    @Mapping(target = "teacherBranch", source = "teacherAssignment.teacher.branch")
     LessonSessionResponse toResponse(LessonSession lessonSession);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "course", ignore = true)
-    @Mapping(target = "teacher", ignore = true)
+    @Mapping(target = "teacherAssignment", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "lessonSessionStudents", ignore = true)
+    @Mapping(target = "endDateTime", ignore = true)
     void updateEntity(LessonSessionUpdateRequest request, @MappingTarget LessonSession lessonSession);
 }

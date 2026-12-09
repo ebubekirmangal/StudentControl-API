@@ -1,6 +1,7 @@
 package com.example.security_demo.services.dtos.requests.lesson_session;
 
-import com.example.security_demo.entities.enums.CourseDateStatus;
+import com.example.security_demo.entities.enums.LessonSessionStatus;
+import com.example.security_demo.entities.enums.LessonDuration;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -10,7 +11,7 @@ import java.time.LocalDateTime;
 @Setter
 public class LessonSessionUpdateRequest {
 
-    private Long teacherId;
+    private Long teacherAssignmentId;
 
     private String title;
 
@@ -18,9 +19,9 @@ public class LessonSessionUpdateRequest {
 
     private LocalDateTime startDateTime;
 
-    private LocalDateTime endDateTime;
-
     private String meetingLink;
 
-    private CourseDateStatus courseDateStatus;
+    private LessonSessionStatus lessonSessionStatus;
+
+    private LessonDuration lessonDuration;
 }
