@@ -1,6 +1,5 @@
 package com.example.security_demo.entities;
 
-import com.example.security_demo.entities.enums.LessonDuration;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -41,10 +40,6 @@ public class TeacherAssignment {
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime assignedAt;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private LessonDuration lessonDuration;
 
     @PrePersist
     protected void onCreate() {

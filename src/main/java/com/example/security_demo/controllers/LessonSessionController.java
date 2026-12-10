@@ -18,7 +18,7 @@ public class LessonSessionController {
 
     private final LessonSessionService lessonSessionService;
 
-    @PostMapping
+    @PostMapping("/create")
     @ResponseStatus(HttpStatus.CREATED)
     public LessonSessionResponse createLessonSession(
             @Valid @RequestBody LessonSessionCreateRequest request) {
@@ -32,7 +32,7 @@ public class LessonSessionController {
         return lessonSessionService.getLessonSessionById(id);
     }
 
-    @GetMapping
+    @GetMapping("/all-sessions")
     @ResponseStatus(HttpStatus.OK)
     public List<LessonSessionResponse> getAllLessonSessions() {
         return lessonSessionService.getAllLessonSessions();

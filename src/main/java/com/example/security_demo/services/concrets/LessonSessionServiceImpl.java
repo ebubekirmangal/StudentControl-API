@@ -2,11 +2,13 @@ package com.example.security_demo.services.concrets;
 
 import com.example.security_demo.core.exceptions.BusinessException;
 import com.example.security_demo.core.exceptions.ResourceNotFoundException;
+import com.example.security_demo.entities.Enrollment;
 import com.example.security_demo.entities.LessonSession;
+import com.example.security_demo.entities.LessonSessionStudent;
 import com.example.security_demo.entities.TeacherAssignment;
-import com.example.security_demo.repositories.CourseRepository;
-import com.example.security_demo.repositories.LessonSessionRepository;
-import com.example.security_demo.repositories.TeacherAssignmentRepository;
+import com.example.security_demo.entities.enums.AttendanceStatus;
+import com.example.security_demo.entities.enums.EnrollmentStatus;
+import com.example.security_demo.repositories.*;
 import com.example.security_demo.services.abstracts.LessonSessionService;
 import com.example.security_demo.services.dtos.requests.lesson_session.LessonSessionCreateRequest;
 import com.example.security_demo.services.dtos.requests.lesson_session.LessonSessionUpdateRequest;
@@ -24,6 +26,8 @@ import java.util.List;
 public class LessonSessionServiceImpl implements LessonSessionService {
 
     private final LessonSessionRepository lessonSessionRepository;
+    private final LessonSessionStudentRepository lessonSessionStudentRepository;
+    private final EnrollmentRepository enrollmentRepository;
     private final CourseRepository courseRepository;
     private final TeacherAssignmentRepository teacherAssignmentRepository;
     private final LessonSessionMapper lessonSessionMapper;
@@ -40,6 +44,7 @@ public class LessonSessionServiceImpl implements LessonSessionService {
             throw new BusinessException("Lesson must start in the future");
         }
 
+
         LessonSession lessonSession = lessonSessionMapper.toEntity(request);
         lessonSession.setTeacherAssignment(teacherAssignment);
 
@@ -55,7 +60,33 @@ public class LessonSessionServiceImpl implements LessonSessionService {
             throw new BusinessException("The classes overlap.");
         }
 
-        LessonSession savedLessonSession =lessonSessionRepository.save(lessonSession);
+        // 1. Ders oturumunu kaydet
+        LessonSession savedLessonSession = lessonSessionRepository.save(lessonSession);
+
+        // 2. İlgili kursun aktif öğrencilerini getir
+        Long courseId = teacherAssignment.getCourse().getId();
+
+        List<Enrollment> activeEnrollments =
+                enrollmentRepository.findAllByCourse_IdAndEnrollmentStatus(
+                        courseId,
+                        EnrollmentStatus.ACTIVE
+                );
+
+        // 3. Her aktif öğrenci için LessonSessionStudent oluştur
+        List<LessonSessionStudent> lessonSessionStudents = activeEnrollments.stream()
+                .map(enrollment -> {
+                    LessonSessionStudent student = new LessonSessionStudent();
+
+                    student.setLessonSession(savedLessonSession);
+                    student.setEnrollment(enrollment);
+                    student.setAttendanceStatus(AttendanceStatus.ASSIGNED);
+
+                    return student;
+                })
+                .toList();
+
+        // 4. Öğrenci atamalarını toplu kaydet
+        lessonSessionStudentRepository.saveAll(lessonSessionStudents);
 
         return lessonSessionMapper.toResponse(savedLessonSession);
     }

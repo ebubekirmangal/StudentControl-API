@@ -13,7 +13,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Table(name = "lesson_session_students",
         uniqueConstraints = {
-                @UniqueConstraint(columnNames = {"student_id", "lesson_session_id"})
+                @UniqueConstraint(columnNames = {"enrollment_id", "lesson_session_id"})
         })
 public class LessonSessionStudent {
 
@@ -22,11 +22,11 @@ public class LessonSessionStudent {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "student_id", nullable = false)
-    private Student student;
+    @JoinColumn(name = "enrollment_id", nullable = false)
+    private Enrollment enrollment;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "course_date_id", nullable = false)
+    @JoinColumn(name = "lesson_session_id", nullable = false)
     private LessonSession lessonSession;
 
     @Enumerated(EnumType.STRING)

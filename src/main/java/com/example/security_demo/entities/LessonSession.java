@@ -1,5 +1,6 @@
 package com.example.security_demo.entities;
 
+import com.example.security_demo.entities.enums.LessonDuration;
 import com.example.security_demo.entities.enums.LessonSessionStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -49,6 +50,10 @@ public class LessonSession {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private LessonSessionStatus lessonSessionStatus = LessonSessionStatus.SCHEDULED;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private LessonDuration lessonDuration = LessonDuration.MINUTES_40;
 
     @PrePersist
     protected void onCreate() {

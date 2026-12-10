@@ -3,13 +3,11 @@ package com.example.security_demo.services.concrets;
 import com.example.security_demo.core.exceptions.BusinessException;
 import com.example.security_demo.core.exceptions.DuplicateResourceException;
 import com.example.security_demo.core.exceptions.ResourceNotFoundException;
-import com.example.security_demo.entities.Course;
-import com.example.security_demo.entities.Enrollment;
-import com.example.security_demo.entities.Student;
+import com.example.security_demo.entities.*;
+import com.example.security_demo.entities.enums.AttendanceStatus;
 import com.example.security_demo.entities.enums.EnrollmentStatus;
-import com.example.security_demo.repositories.CourseRepository;
-import com.example.security_demo.repositories.EnrollmentRepository;
-import com.example.security_demo.repositories.StudentRepository;
+import com.example.security_demo.entities.enums.LessonSessionStatus;
+import com.example.security_demo.repositories.*;
 import com.example.security_demo.services.abstracts.EnrollmentService;
 import com.example.security_demo.services.dtos.requests.enrollment.EnrollmentCreateRequest;
 import com.example.security_demo.services.dtos.requests.enrollment.EnrollmentUpdateRequest;
@@ -19,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -27,6 +26,8 @@ public class EnrollmentServiceImpl implements EnrollmentService {
 
     private final EnrollmentRepository enrollmentRepository;
     private final StudentRepository studentRepository;
+    private final LessonSessionRepository lessonSessionRepository;
+    private final LessonSessionStudentRepository lessonSessionStudentRepository;
     private final CourseRepository courseRepository;
     private final EnrollmentMapper enrollmentMapper;
 
@@ -45,15 +46,51 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                 request.getStudentId(), request.getCourseId())) {
             throw new DuplicateResourceException("Student is already enrolled in this course");
         }
-        long activeStudentCount = enrollmentRepository.countByCourse_IdAndEnrollmentStatus(course.getId(), EnrollmentStatus.ACTIVE);
+
+        long activeStudentCount = enrollmentRepository.countByCourse_IdAndEnrollmentStatus(
+                course.getId(), EnrollmentStatus.ACTIVE
+        );
+
         if (activeStudentCount >= course.getMaxStudents()) {
             throw new BusinessException("Course capacity is full");
         }
-        Enrollment enrollment=enrollmentMapper.toEntity(request);
+
+        Enrollment enrollment = enrollmentMapper.toEntity(request);
         enrollment.setCourse(course);
         enrollment.setStudent(student);
 
-        Enrollment savedEnrollment =enrollmentRepository.save(enrollment);
+        Enrollment savedEnrollment = enrollmentRepository.save(enrollment);
+
+        // Öğrenciyi gelecekteki ders oturumlarına otomatik ata
+        if (savedEnrollment.getEnrollmentStatus() == EnrollmentStatus.ACTIVE) {
+
+            List<LessonSession> upcomingSessions =
+                    lessonSessionRepository
+                            .findAllByTeacherAssignment_Course_IdAndLessonSessionStatusAndStartDateTimeAfter(
+                                    course.getId(),
+                                    LessonSessionStatus.SCHEDULED,
+                                    LocalDateTime.now()
+                            );
+
+            List<LessonSessionStudent> assignments = upcomingSessions.stream()
+                    .filter(session -> !lessonSessionStudentRepository
+                            .existsByLessonSession_IdAndEnrollment_Id(
+                                    session.getId(),
+                                    savedEnrollment.getId()
+                            ))
+                    .map(session -> {
+                        LessonSessionStudent lessonSessionStudent = new LessonSessionStudent();
+
+                        lessonSessionStudent.setLessonSession(session);
+                        lessonSessionStudent.setEnrollment(savedEnrollment);
+                        lessonSessionStudent.setAttendanceStatus(AttendanceStatus.ASSIGNED);
+
+                        return lessonSessionStudent;
+                    })
+                    .toList();
+
+            lessonSessionStudentRepository.saveAll(assignments);
+        }
 
         return enrollmentMapper.toResponse(savedEnrollment);
     }

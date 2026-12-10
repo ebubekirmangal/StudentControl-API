@@ -4,5 +4,7 @@ public enum ResourceType {
     PDF,
     VIDEO,
     LINK,
-    DOCUMENT
+    DOCUMENT,
+    PRESENTATION,
+    OTHER
 }
