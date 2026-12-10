@@ -7,7 +7,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -26,12 +25,13 @@ public class CourseResource {
     @JoinColumn(name = "course_id", nullable = false)
     private Course course;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 150)
     private String title;
 
     @Column(length = 1000)
     private String description;
 
+    @Column(length = 2048)
     private String resourceUrl;
 
     @Enumerated(EnumType.STRING)
