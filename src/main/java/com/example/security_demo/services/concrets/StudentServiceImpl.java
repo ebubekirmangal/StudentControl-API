@@ -9,10 +9,12 @@ import com.example.security_demo.repositories.StudentRepository;
 import com.example.security_demo.repositories.UserRepository;
 import com.example.security_demo.services.abstracts.StudentService;
 import com.example.security_demo.services.dtos.requests.student.StudentCreateRequest;
+import com.example.security_demo.services.dtos.requests.student.StudentMeUpdateRequest;
 import com.example.security_demo.services.dtos.requests.student.StudentUpdateRequest;
 import com.example.security_demo.services.dtos.response.student.StudentResponse;
 import com.example.security_demo.services.mappers.StudentMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -93,5 +95,41 @@ public class StudentServiceImpl implements StudentService {
         Student student = studentRepository.findById(id)
                 .orElseThrow(()-> new ResourceNotFoundException("student not found"));
         studentRepository.delete(student); //TODO: öğrenci silincek ama user kalıcak sadece aktifliğini değiştirmek yeterli olabilir
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public StudentResponse getMyProfile() {
+
+        String email = SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getName();
+
+        Student student = studentRepository.findByUser_Email(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Student not found"));
+
+        return studentMapper.toResponse(student);
+    }
+
+    @Override
+    @Transactional
+    public StudentResponse updateMyProfile(StudentMeUpdateRequest request) {
+
+        String email = SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getName();
+
+        Student student = studentRepository.findByUser_Email(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Student not found"));
+
+        User user = student.getUser();
+
+        user.setFirstName(request.getFirstName());
+        user.setLastName(request.getLastName());
+        user.setPhone(request.getPhone());
+
+        return studentMapper.toResponse(student);
     }
 }

@@ -1,6 +1,7 @@
 package com.example.security_demo.services.abstracts;
 
 import com.example.security_demo.services.dtos.requests.student.StudentCreateRequest;
+import com.example.security_demo.services.dtos.requests.student.StudentMeUpdateRequest;
 import com.example.security_demo.services.dtos.requests.student.StudentUpdateRequest;
 import com.example.security_demo.services.dtos.response.student.StudentResponse;
 
@@ -22,4 +23,8 @@ public interface StudentService {
 
     // Öğrenci silme
     void deleteStudent(Long id);
+
+    StudentResponse getMyProfile();
+
+    StudentResponse updateMyProfile(StudentMeUpdateRequest request);
 }
