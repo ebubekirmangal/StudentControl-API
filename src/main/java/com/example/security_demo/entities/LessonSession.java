@@ -31,6 +31,9 @@ public class LessonSession {
     @OneToMany(mappedBy = "lessonSession")
     private List<LessonSessionStudent> lessonSessionStudents = new ArrayList<>();
 
+    @OneToMany(mappedBy = "lessonSession")
+    private List<Assignment> assignments;
+
     private String title;
 
     @Column(length = 1000)

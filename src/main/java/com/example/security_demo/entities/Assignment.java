@@ -6,7 +6,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,6 +25,10 @@ public class Assignment {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "course_id", nullable = false)
     private Course course;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "lesson_session_id")
+    private LessonSession lessonSession;
 
     @Column(nullable = false)
     private String title;
@@ -49,4 +52,6 @@ public class Assignment {
     protected void onCreate() {
         createdAt = LocalDateTime.now();
     }
+
+    //TODO: AssignmentStatus enum will be added in the future
 }
