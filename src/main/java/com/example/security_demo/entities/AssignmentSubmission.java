@@ -8,7 +8,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -19,7 +18,7 @@ import java.time.LocalDateTime;
 @Table(name = "assignment_submissions",
         uniqueConstraints = {
                 @UniqueConstraint(
-                        columnNames = {"student_id", "assignment_id"}
+                        columnNames = {"enrollment_id", "assignment_id"}
                 )
         })
 public class AssignmentSubmission {
@@ -29,8 +28,8 @@ public class AssignmentSubmission {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "student_id", nullable = false)
-    private Student student;
+    @JoinColumn(name = "enrollment_id", nullable = false)
+    private Enrollment enrollment;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "assignment_id", nullable = false)
@@ -52,5 +51,6 @@ public class AssignmentSubmission {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private TeacherReviewStatus teacherStatus;
+    //TODO: Maybe future I can added review entity
 
 }

@@ -37,6 +37,9 @@ public class Enrollment {
     @OneToMany(mappedBy = "enrollment")
     private List<LessonSessionStudent> lessonSessionStudents = new ArrayList<>();
 
+    @OneToMany(mappedBy = "enrollment")
+    private List<AssignmentSubmission> assignmentSubmissions;
+
     @Column(nullable = false, updatable = false)
     private LocalDate enrollmentDate;
 

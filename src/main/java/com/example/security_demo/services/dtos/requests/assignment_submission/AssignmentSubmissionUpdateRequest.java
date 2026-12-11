@@ -6,4 +6,6 @@ import lombok.Setter;
 @Getter
 @Setter
 public class AssignmentSubmissionUpdateRequest {
+
+    private String submissionUrl;
 }

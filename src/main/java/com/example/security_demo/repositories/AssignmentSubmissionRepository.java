@@ -6,12 +6,20 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.util.Optional;
 
-public interface AssignmentSubmissionRepository extends JpaRepository<AssignmentSubmission, Long> {
+public interface AssignmentSubmissionRepository
+        extends JpaRepository<AssignmentSubmission, Long> {
 
-    List<AssignmentSubmission> findAllByStudent_Id(Long studentId);
+    List<AssignmentSubmission> findAllByEnrollment_Student_Id(Long studentId);
 
     List<AssignmentSubmission> findAllByAssignment_Id(Long assignmentId);
 
-    Optional<AssignmentSubmission> findByStudent_IdAndAssignment_Id(
-            Long studentId, Long assignmentId);
+    Optional<AssignmentSubmission> findByEnrollment_IdAndAssignment_Id(
+            Long enrollmentId,
+            Long assignmentId
+    );
+
+    boolean existsByEnrollment_IdAndAssignment_Id(
+            Long enrollmentId,
+            Long assignmentId
+    );
 }
