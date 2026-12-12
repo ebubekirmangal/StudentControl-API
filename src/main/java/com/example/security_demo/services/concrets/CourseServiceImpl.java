@@ -71,7 +71,7 @@ public class CourseServiceImpl implements CourseService {
 
         if (request.getMaxStudents() == null
                 && request.getCourseType() == null
-                && request.getSemester() == null
+//                && request.getSemester() == null
                 && request.getActive() == null) {
 
             throw new BusinessException("At least one field must be provided");

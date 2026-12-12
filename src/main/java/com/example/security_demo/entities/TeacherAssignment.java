@@ -1,5 +1,6 @@
 package com.example.security_demo.entities;
 
+import com.example.security_demo.entities.enums.TeacherAssignmentStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -15,7 +16,7 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "teacher-assignments",
+@Table(name = "teacher_assignments",
         uniqueConstraints = {
                 @UniqueConstraint(
                         columnNames = {"course_id", "teacher_id"}
@@ -40,6 +41,12 @@ public class TeacherAssignment {
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime assignedAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TeacherAssignmentStatus status = TeacherAssignmentStatus.ACTIVE;
+
+    private LocalDateTime endedAt;
 
     @PrePersist
     protected void onCreate() {

@@ -7,14 +7,14 @@ import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring")
 public interface TeacherAssignmentMapper {
-    // TeacherAssignment -> TeacherAssignmentResponse
+
     @Mapping(target = "courseId", source = "course.id")
     @Mapping(target = "courseName", source = "course.courseDefinition.name")
     @Mapping(target = "teacherId", source = "teacher.id")
+    @Mapping(target = "teachingBranch", source = "teacher.teachingBranch")
     @Mapping(
             target = "teacherName",
             expression = "java(assignment.getTeacher().getUser().getFirstName() + \" \" + assignment.getTeacher().getUser().getLastName())"
     )
     TeacherAssignmentResponse toResponse(TeacherAssignment assignment);
-
 }

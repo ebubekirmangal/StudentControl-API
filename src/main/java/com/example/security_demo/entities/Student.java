@@ -40,6 +40,9 @@ public class Student {
     @OneToMany(mappedBy = "student")
     private List<Enrollment> enrollments = new ArrayList<>();
 
+    @OneToMany(mappedBy = "student")
+    private List<ProgramEnrollment> programEnrollments = new ArrayList<>();
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();

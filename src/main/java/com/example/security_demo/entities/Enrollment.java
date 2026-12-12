@@ -16,10 +16,11 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "enrollments",
-        uniqueConstraints = {
-                @UniqueConstraint(columnNames = {"student_id", "course_id"})
-        })
+@Table(name = "enrollments"
+//        ,uniqueConstraints = {
+//                @UniqueConstraint(columnNames = {"student_id", "course_id"})
+//        }
+)
 public class Enrollment {
 
     @Id
@@ -34,11 +35,15 @@ public class Enrollment {
     @JoinColumn(name = "course_id", nullable = false)
     private Course course;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "program_enrollment_id")
+    private ProgramEnrollment programEnrollment;
+
     @OneToMany(mappedBy = "enrollment")
     private List<SessionEnrollment> sessionEnrollments = new ArrayList<>();
 
     @OneToMany(mappedBy = "enrollment")
-    private List<AssignmentSubmission> assignmentSubmissions;
+    private List<AssignmentSubmission> assignmentSubmissions= new ArrayList<>();
 
     @Column(nullable = false, updatable = false)
     private LocalDate enrollmentDate;

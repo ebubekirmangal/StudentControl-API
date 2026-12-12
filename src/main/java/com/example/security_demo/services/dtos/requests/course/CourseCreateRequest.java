@@ -1,23 +1,26 @@
 package com.example.security_demo.services.dtos.requests.course;
 
 import com.example.security_demo.entities.enums.CourseType;
-import jakarta.persistence.Column;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.time.LocalDateTime;
 
 @Getter
 @Setter
 public class CourseCreateRequest {
 
-    private Long courseDefinitionId;//from CourseDefinition
+    @NotNull
+    private Long courseDefinitionId;
 
     @NotBlank
-    private String semester;
+    private String academicTerm;
 
+    @NotNull
     private CourseType courseType;
 
+    @NotNull
+    @Min(1)
     private Integer maxStudents;
 }

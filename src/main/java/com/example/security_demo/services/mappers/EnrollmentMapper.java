@@ -9,11 +9,14 @@ import org.mapstruct.*;
 @Mapper(componentModel = "spring")
 public interface EnrollmentMapper {
 
-    @Mapping(target="id",ignore = true)
+    @Mapping(target = "id", ignore = true)
     @Mapping(target = "student", ignore = true)
     @Mapping(target = "course", ignore = true)
-    @Mapping(target="enrollmentDate",ignore = true)
-    @Mapping(target="enrollmentStatus",ignore = true)
+    @Mapping(target = "programEnrollment", ignore = true)
+    @Mapping(target = "sessionEnrollments", ignore = true)
+    @Mapping(target = "assignmentSubmissions", ignore = true)
+    @Mapping(target = "enrollmentDate", ignore = true)
+    @Mapping(target = "enrollmentStatus", ignore = true)
     Enrollment toEntity(EnrollmentCreateRequest request);
 
     @Mapping(target = "studentId", source = "student.id")
@@ -23,12 +26,23 @@ public interface EnrollmentMapper {
     )
     @Mapping(target = "courseId", source = "course.id")
     @Mapping(target = "courseName", source = "course.courseDefinition.name")
+    @Mapping(target = "courseDefinitionId", source = "course.courseDefinition.id")
+    @Mapping(target = "programEnrollmentId", source = "programEnrollment.id")
     EnrollmentResponse toResponse(Enrollment enrollment);
 
-    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @BeanMapping(
+            nullValuePropertyMappingStrategy =
+                    NullValuePropertyMappingStrategy.IGNORE
+    )
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "student", ignore = true)
     @Mapping(target = "course", ignore = true)
+    @Mapping(target = "programEnrollment", ignore = true)
+    @Mapping(target = "sessionEnrollments", ignore = true)
+    @Mapping(target = "assignmentSubmissions", ignore = true)
     @Mapping(target = "enrollmentDate", ignore = true)
-    void updateEnrollmentStatus(EnrollmentUpdateRequest request, @MappingTarget Enrollment enrollment);
+    void updateEnrollmentStatus(
+            EnrollmentUpdateRequest request,
+            @MappingTarget Enrollment enrollment
+    );
 }

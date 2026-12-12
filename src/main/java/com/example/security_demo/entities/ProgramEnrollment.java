@@ -1,0 +1,50 @@
+package com.example.security_demo.entities;
+
+import com.example.security_demo.entities.enums.ProgramEnrollmentStatus;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Table(name = "program_enrollments")
+public class ProgramEnrollment {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "student_id", nullable = false)
+    private Student student;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "program_id", nullable = false)
+    private Program program;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private ProgramEnrollmentStatus status = ProgramEnrollmentStatus.ACTIVE;
+
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime enrolledAt;
+
+    private LocalDateTime endedAt;
+
+    @OneToMany(mappedBy = "programEnrollment")
+    private List<Enrollment> enrollments = new ArrayList<>();
+
+    @PrePersist
+    protected void onCreate() {
+        enrolledAt = LocalDateTime.now();
+    }
+}

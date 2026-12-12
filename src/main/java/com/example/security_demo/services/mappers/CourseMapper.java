@@ -36,14 +36,19 @@ public interface CourseMapper {
     )
     TeacherInfoResponse toTeacherInfo(TeacherAssignment teacherAssignment);
 
-    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    @BeanMapping(
+            nullValuePropertyMappingStrategy =
+                    NullValuePropertyMappingStrategy.IGNORE
+    )
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "enrollments", ignore = true)
     @Mapping(target = "assignments", ignore = true)
     @Mapping(target = "courseDefinition", ignore = true)
     @Mapping(target = "courseResources", ignore = true)
     @Mapping(target = "teacherAssignments", ignore = true)
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "active", ignore = true)
-    @Mapping(target = "createdAt", ignore = true)
-    void updateEntity(CourseUpdateRequest request, @MappingTarget Course course);
+    void updateEntity(
+            CourseUpdateRequest request,
+            @MappingTarget Course course
+    );
 }

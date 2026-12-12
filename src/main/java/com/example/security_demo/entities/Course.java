@@ -23,7 +23,8 @@ public class Course {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private String semester;// akademik dönem
+    @Column(length = 30)
+    private String academicTerm; // Örn: 2026-FALL, 2027-SPRING
 
     private Boolean active = true;
 

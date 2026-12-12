@@ -14,15 +14,15 @@ public class CourseResponse {
 
     private Long id;
 
-    private Long courseDefinitionId;//from CourseDefinition
+    private Long courseDefinitionId;
 
-    private String name;//from CourseDefinition
+    private String name;
 
-    private String code;//from CourseDefinition
+    private String code;
 
-    private String description;//from CourseDefinition
+    private String description;
 
-    private String semester;
+    private String academicTerm;
 
     private boolean active;
 

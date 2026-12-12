@@ -14,12 +14,14 @@ public class EnrollmentResponse {
     private Long id;
 
     private Long studentId;
-
     private String studentName;
 
     private Long courseId;
-
     private String courseName;
+
+    private Long courseDefinitionId;
+
+    private Long programEnrollmentId;
 
     private LocalDate enrollmentDate;
 
