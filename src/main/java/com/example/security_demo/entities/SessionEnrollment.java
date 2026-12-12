@@ -11,11 +11,11 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "lesson_session_students",
+@Table(name = "session_enrollments",
         uniqueConstraints = {
                 @UniqueConstraint(columnNames = {"enrollment_id", "lesson_session_id"})
         })
-public class LessonSessionStudent {
+public class SessionEnrollment {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

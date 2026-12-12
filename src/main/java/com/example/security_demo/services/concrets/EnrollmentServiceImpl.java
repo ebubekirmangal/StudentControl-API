@@ -27,7 +27,7 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     private final EnrollmentRepository enrollmentRepository;
     private final StudentRepository studentRepository;
     private final LessonSessionRepository lessonSessionRepository;
-    private final LessonSessionStudentRepository lessonSessionStudentRepository;
+    private final SessionEnrollmentRepository sessionEnrollmentRepository;
     private final CourseRepository courseRepository;
     private final EnrollmentMapper enrollmentMapper;
 
@@ -72,24 +72,24 @@ public class EnrollmentServiceImpl implements EnrollmentService {
                                     LocalDateTime.now()
                             );
 
-            List<LessonSessionStudent> assignments = upcomingSessions.stream()
-                    .filter(session -> !lessonSessionStudentRepository
+            List<SessionEnrollment> assignments = upcomingSessions.stream()
+                    .filter(session -> !sessionEnrollmentRepository
                             .existsByLessonSession_IdAndEnrollment_Id(
                                     session.getId(),
                                     savedEnrollment.getId()
                             ))
                     .map(session -> {
-                        LessonSessionStudent lessonSessionStudent = new LessonSessionStudent();
+                        SessionEnrollment sessionEnrollment = new SessionEnrollment();
 
-                        lessonSessionStudent.setLessonSession(session);
-                        lessonSessionStudent.setEnrollment(savedEnrollment);
-                        lessonSessionStudent.setAttendanceStatus(AttendanceStatus.ASSIGNED);
+                        sessionEnrollment.setLessonSession(session);
+                        sessionEnrollment.setEnrollment(savedEnrollment);
+                        sessionEnrollment.setAttendanceStatus(AttendanceStatus.ASSIGNED);
 
-                        return lessonSessionStudent;
+                        return sessionEnrollment;
                     })
                     .toList();
 
-            lessonSessionStudentRepository.saveAll(assignments);
+            sessionEnrollmentRepository.saveAll(assignments);
         }
 
         return enrollmentMapper.toResponse(savedEnrollment);

@@ -4,7 +4,7 @@ import com.example.security_demo.core.exceptions.BusinessException;
 import com.example.security_demo.core.exceptions.ResourceNotFoundException;
 import com.example.security_demo.entities.Enrollment;
 import com.example.security_demo.entities.LessonSession;
-import com.example.security_demo.entities.LessonSessionStudent;
+import com.example.security_demo.entities.SessionEnrollment;
 import com.example.security_demo.entities.TeacherAssignment;
 import com.example.security_demo.entities.enums.AttendanceStatus;
 import com.example.security_demo.entities.enums.EnrollmentStatus;
@@ -26,7 +26,7 @@ import java.util.List;
 public class LessonSessionServiceImpl implements LessonSessionService {
 
     private final LessonSessionRepository lessonSessionRepository;
-    private final LessonSessionStudentRepository lessonSessionStudentRepository;
+    private final SessionEnrollmentRepository sessionEnrollmentRepository;
     private final EnrollmentRepository enrollmentRepository;
     private final CourseRepository courseRepository;
     private final TeacherAssignmentRepository teacherAssignmentRepository;
@@ -73,9 +73,9 @@ public class LessonSessionServiceImpl implements LessonSessionService {
                 );
 
         // 3. Her aktif öğrenci için LessonSessionStudent oluştur
-        List<LessonSessionStudent> lessonSessionStudents = activeEnrollments.stream()
+        List<SessionEnrollment> sessionEnrollments = activeEnrollments.stream()
                 .map(enrollment -> {
-                    LessonSessionStudent student = new LessonSessionStudent();
+                    SessionEnrollment student = new SessionEnrollment();
 
                     student.setLessonSession(savedLessonSession);
                     student.setEnrollment(enrollment);
@@ -86,7 +86,7 @@ public class LessonSessionServiceImpl implements LessonSessionService {
                 .toList();
 
         // 4. Öğrenci atamalarını toplu kaydet
-        lessonSessionStudentRepository.saveAll(lessonSessionStudents);
+        sessionEnrollmentRepository.saveAll(sessionEnrollments);
 
         return lessonSessionMapper.toResponse(savedLessonSession);
     }

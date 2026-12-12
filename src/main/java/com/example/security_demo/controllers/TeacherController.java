@@ -1,11 +1,8 @@
 package com.example.security_demo.controllers;
 
 import com.example.security_demo.services.abstracts.TeacherService;
-import com.example.security_demo.services.dtos.requests.student.StudentCreateRequest;
-import com.example.security_demo.services.dtos.requests.student.StudentUpdateRequest;
 import com.example.security_demo.services.dtos.requests.teacher.TeacherCreateRequest;
 import com.example.security_demo.services.dtos.requests.teacher.TeacherUpdateRequest;
-import com.example.security_demo.services.dtos.response.student.StudentResponse;
 import com.example.security_demo.services.dtos.response.teacher.TeacherResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +19,7 @@ public class TeacherController {
 
     private final TeacherService teacherService;
 
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('ADMIN')")
     @PostMapping("/create")
     @ResponseStatus(HttpStatus.CREATED)
     public TeacherResponse createTeacher(@RequestBody @Valid TeacherCreateRequest request){

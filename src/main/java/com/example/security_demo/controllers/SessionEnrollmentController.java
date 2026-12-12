@@ -1,8 +1,8 @@
 package com.example.security_demo.controllers;
 
 import com.example.security_demo.entities.enums.AttendanceStatus;
-import com.example.security_demo.services.abstracts.LessonSessionStudentService;
-import com.example.security_demo.services.dtos.response.lesson_session_student.LessonSessionStudentResponse;
+import com.example.security_demo.services.abstracts.SessionEnrollmentService;
+import com.example.security_demo.services.dtos.response.lesson_session_student.SessionEnrollmentResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -10,68 +10,68 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/lesson-session-students")
+@RequestMapping("/api/session-enrollments")
 @RequiredArgsConstructor
-public class LessonSessionStudentController {
+public class SessionEnrollmentController {
 
-    private final LessonSessionStudentService lessonSessionStudentService;
+    private final SessionEnrollmentService sessionEnrollmentService;
 
     // Manuel öğrenci atama
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public LessonSessionStudentResponse create(
+    public SessionEnrollmentResponse create(
             @RequestParam Long lessonSessionId,
             @RequestParam Long enrollmentId
     ) {
-        return lessonSessionStudentService.create(lessonSessionId, enrollmentId);
+        return sessionEnrollmentService.create(lessonSessionId, enrollmentId);
     }
 
     // ID ile kayıt getir
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
-    public LessonSessionStudentResponse getById(@PathVariable Long id) {
-        return lessonSessionStudentService.getById(id);
+    public SessionEnrollmentResponse getById(@PathVariable Long id) {
+        return sessionEnrollmentService.getById(id);
     }
 
     // Tüm kayıtları getir
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
-    public List<LessonSessionStudentResponse> getAll() {
-        return lessonSessionStudentService.getAll();
+    public List<SessionEnrollmentResponse> getAll() {
+        return sessionEnrollmentService.getAll();
     }
 
     // Ders oturumundaki öğrencileri getir
     @GetMapping("/lesson-session/{lessonSessionId}")
     @ResponseStatus(HttpStatus.OK)
-    public List<LessonSessionStudentResponse> getByLessonSessionId(
+    public List<SessionEnrollmentResponse> getByLessonSessionId(
             @PathVariable Long lessonSessionId
     ) {
-        return lessonSessionStudentService.getByLessonSessionId(lessonSessionId);
+        return sessionEnrollmentService.getByLessonSessionId(lessonSessionId);
     }
 
     // Öğrencinin ders oturumlarını getir
     @GetMapping("/enrollment/{enrollmentId}")
     @ResponseStatus(HttpStatus.OK)
-    public List<LessonSessionStudentResponse> getByEnrollmentId(
+    public List<SessionEnrollmentResponse> getByEnrollmentId(
             @PathVariable Long enrollmentId
     ) {
-        return lessonSessionStudentService.getByEnrollmentId(enrollmentId);
+        return sessionEnrollmentService.getByEnrollmentId(enrollmentId);
     }
 
     // Yoklama durumunu güncelle
     @PatchMapping("/{id}/attendance")
     @ResponseStatus(HttpStatus.OK)
-    public LessonSessionStudentResponse updateAttendance(
+    public SessionEnrollmentResponse updateAttendance(
             @PathVariable Long id,
             @RequestParam AttendanceStatus attendanceStatus
     ) {
-        return lessonSessionStudentService.updateAttendance(id, attendanceStatus);
+        return sessionEnrollmentService.updateAttendance(id, attendanceStatus);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
-        lessonSessionStudentService.delete(id);
+        sessionEnrollmentService.delete(id);
     }
 }
 

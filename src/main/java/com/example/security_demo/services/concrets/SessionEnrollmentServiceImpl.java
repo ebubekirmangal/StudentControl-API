@@ -5,15 +5,15 @@ import com.example.security_demo.core.exceptions.DuplicateResourceException;
 import com.example.security_demo.core.exceptions.ResourceNotFoundException;
 import com.example.security_demo.entities.Enrollment;
 import com.example.security_demo.entities.LessonSession;
-import com.example.security_demo.entities.LessonSessionStudent;
+import com.example.security_demo.entities.SessionEnrollment;
 import com.example.security_demo.entities.enums.AttendanceStatus;
 import com.example.security_demo.entities.enums.EnrollmentStatus;
 import com.example.security_demo.repositories.EnrollmentRepository;
 import com.example.security_demo.repositories.LessonSessionRepository;
-import com.example.security_demo.repositories.LessonSessionStudentRepository;
-import com.example.security_demo.services.abstracts.LessonSessionStudentService;
-import com.example.security_demo.services.dtos.response.lesson_session_student.LessonSessionStudentResponse;
-import com.example.security_demo.services.mappers.LessonSessionStudentMapper;
+import com.example.security_demo.repositories.SessionEnrollmentRepository;
+import com.example.security_demo.services.abstracts.SessionEnrollmentService;
+import com.example.security_demo.services.dtos.response.lesson_session_student.SessionEnrollmentResponse;
+import com.example.security_demo.services.mappers.SessionEnrollmentMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,16 +23,16 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class LessonSessionStudentServiceImpl implements LessonSessionStudentService {
+public class SessionEnrollmentServiceImpl implements SessionEnrollmentService {
 
-    private final LessonSessionStudentRepository lessonSessionStudentRepository;
+    private final SessionEnrollmentRepository sessionEnrollmentRepository;
     private final LessonSessionRepository lessonSessionRepository;
     private final EnrollmentRepository enrollmentRepository;
-    private final LessonSessionStudentMapper lessonSessionStudentMapper;
+    private final SessionEnrollmentMapper sessionEnrollmentMapper;
 
     @Override
     @Transactional
-    public LessonSessionStudentResponse create(Long lessonSessionId, Long enrollmentId) {
+    public SessionEnrollmentResponse create(Long lessonSessionId, Long enrollmentId) {
 
         // 1. Ders oturumunu bul
         LessonSession lessonSession = lessonSessionRepository.findById(lessonSessionId)
@@ -56,78 +56,78 @@ public class LessonSessionStudentServiceImpl implements LessonSessionStudentServ
         }
 
         // 5. Öğrenci zaten atanmış mı?
-        if (lessonSessionStudentRepository.existsByLessonSession_IdAndEnrollment_Id(
+        if (sessionEnrollmentRepository.existsByLessonSession_IdAndEnrollment_Id(
                 lessonSessionId, enrollmentId)) {
             throw new DuplicateResourceException("Student is already assigned to this lesson session");
         }
 
         // 6. Yeni kayıt oluştur
-        LessonSessionStudent lessonSessionStudent = new LessonSessionStudent();
+        SessionEnrollment sessionEnrollment = new SessionEnrollment();
 
-        lessonSessionStudent.setLessonSession(lessonSession);
-        lessonSessionStudent.setEnrollment(enrollment);
-        lessonSessionStudent.setAttendanceStatus(AttendanceStatus.ASSIGNED);
+        sessionEnrollment.setLessonSession(lessonSession);
+        sessionEnrollment.setEnrollment(enrollment);
+        sessionEnrollment.setAttendanceStatus(AttendanceStatus.ASSIGNED);
 
         // 7. Kaydet ve response döndür
-        LessonSessionStudent saved = lessonSessionStudentRepository.save(lessonSessionStudent);
+        SessionEnrollment saved = sessionEnrollmentRepository.save(sessionEnrollment);
 
-        return lessonSessionStudentMapper.toResponse(saved);
+        return sessionEnrollmentMapper.toResponse(saved);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public LessonSessionStudentResponse getById(Long id) {
-        LessonSessionStudent lessonSessionStudent = lessonSessionStudentRepository.findById(id)
+    public SessionEnrollmentResponse getById(Long id) {
+        SessionEnrollment sessionEnrollment = sessionEnrollmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Lesson session student not found id: "+id));
 
-        return lessonSessionStudentMapper.toResponse(lessonSessionStudent);
+        return sessionEnrollmentMapper.toResponse(sessionEnrollment);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<LessonSessionStudentResponse> getAll() {
-        return lessonSessionStudentMapper.toResponseList(
-                lessonSessionStudentRepository.findAll()
+    public List<SessionEnrollmentResponse> getAll() {
+        return sessionEnrollmentMapper.toResponseList(
+                sessionEnrollmentRepository.findAll()
         );
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<LessonSessionStudentResponse> getByLessonSessionId(Long lessonSessionId) {
-        return lessonSessionStudentMapper.toResponseList(
-                lessonSessionStudentRepository.findAllByLessonSession_Id(lessonSessionId)
+    public List<SessionEnrollmentResponse> getByLessonSessionId(Long lessonSessionId) {
+        return sessionEnrollmentMapper.toResponseList(
+                sessionEnrollmentRepository.findAllByLessonSession_Id(lessonSessionId)
         );
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<LessonSessionStudentResponse> getByEnrollmentId(Long enrollmentId) {
-        return lessonSessionStudentMapper.toResponseList(
-                lessonSessionStudentRepository.findAllByEnrollment_Id(enrollmentId)
+    public List<SessionEnrollmentResponse> getByEnrollmentId(Long enrollmentId) {
+        return sessionEnrollmentMapper.toResponseList(
+                sessionEnrollmentRepository.findAllByEnrollment_Id(enrollmentId)
         );
     }
 
     @Override
     @Transactional
-    public LessonSessionStudentResponse updateAttendance(Long id, AttendanceStatus attendanceStatus) {
+    public SessionEnrollmentResponse updateAttendance(Long id, AttendanceStatus attendanceStatus) {
 
-        LessonSessionStudent lessonSessionStudent = lessonSessionStudentRepository.findById(id)
+        SessionEnrollment sessionEnrollment = sessionEnrollmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Lesson session student not found id: "+id));
 
-        lessonSessionStudent.setAttendanceStatus(attendanceStatus);
-        lessonSessionStudent.setMarkedAt(LocalDateTime.now());
+        sessionEnrollment.setAttendanceStatus(attendanceStatus);
+        sessionEnrollment.setMarkedAt(LocalDateTime.now());
 
-        LessonSessionStudent updated = lessonSessionStudentRepository.save(lessonSessionStudent);
+        SessionEnrollment updated = sessionEnrollmentRepository.save(sessionEnrollment);
 
-        return lessonSessionStudentMapper.toResponse(updated);
+        return sessionEnrollmentMapper.toResponse(updated);
     }
 
     @Override
     @Transactional
     public void delete(Long id) {
-        LessonSessionStudent lessonSessionStudent = lessonSessionStudentRepository.findById(id)
+        SessionEnrollment sessionEnrollment = sessionEnrollmentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Lesson session student not found id: " +id));
 
-        lessonSessionStudentRepository.delete(lessonSessionStudent);
+        sessionEnrollmentRepository.delete(sessionEnrollment);
     }
 }

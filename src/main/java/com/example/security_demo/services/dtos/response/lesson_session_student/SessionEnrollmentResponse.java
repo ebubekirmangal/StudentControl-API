@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 
 @Getter
 @Setter
-public class LessonSessionStudentResponse {
+public class SessionEnrollmentResponse {
 
     private Long id;
 

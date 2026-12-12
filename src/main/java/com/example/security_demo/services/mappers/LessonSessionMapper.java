@@ -12,7 +12,7 @@ public interface LessonSessionMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "teacherAssignment", ignore = true)
-    @Mapping(target = "lessonSessionStudents", ignore = true)
+    @Mapping(target = "sessionEnrollments", ignore = true)
     @Mapping(target = "endDateTime", ignore = true)
     @Mapping(target = "assignments", ignore = true)
     LessonSession toEntity(LessonSessionCreateRequest request);
@@ -31,7 +31,7 @@ public interface LessonSessionMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "teacherAssignment", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
-    @Mapping(target = "lessonSessionStudents", ignore = true)
+    @Mapping(target = "sessionEnrollments", ignore = true)
     @Mapping(target = "endDateTime", ignore = true)
     @Mapping(target = "assignments", ignore = true)
     void updateEntity(LessonSessionUpdateRequest request, @MappingTarget LessonSession lessonSession);

@@ -35,7 +35,7 @@ public class Enrollment {
     private Course course;
 
     @OneToMany(mappedBy = "enrollment")
-    private List<LessonSessionStudent> lessonSessionStudents = new ArrayList<>();
+    private List<SessionEnrollment> sessionEnrollments = new ArrayList<>();
 
     @OneToMany(mappedBy = "enrollment")
     private List<AssignmentSubmission> assignmentSubmissions;
