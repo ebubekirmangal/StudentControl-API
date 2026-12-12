@@ -24,7 +24,7 @@ public interface LessonSessionMapper {
             target = "teacherFullName",
             expression = "java(lessonSession.getTeacherAssignment().getTeacher().getUser().getFirstName() + \" \" + lessonSession.getTeacherAssignment().getTeacher().getUser().getLastName())"
     )
-    @Mapping(target = "teacherBranch", source = "teacherAssignment.teacher.branch")
+    @Mapping(target = "teacherTeachingBranch", source = "teacherAssignment.teacher.teachingBranch")
     LessonSessionResponse toResponse(LessonSession lessonSession);
 
     @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)

@@ -30,6 +30,8 @@ public class Student {
     @Column(unique = true, nullable = false)
     private String studentNumber;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
     private EducationTrack educationTrack;
 
     @Column(nullable = false, updatable = false)

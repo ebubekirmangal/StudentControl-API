@@ -1,5 +1,6 @@
 package com.example.security_demo.services.dtos.response.teacher;
 
+import com.example.security_demo.entities.enums.TeachingBranch;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -17,5 +18,5 @@ public class TeacherResponse {
 
     private String email;
 
-    private String branch;
+    private TeachingBranch teachingBranch;
 }

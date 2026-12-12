@@ -1,5 +1,6 @@
 package com.example.security_demo.entities;
 
+import com.example.security_demo.entities.enums.TeachingBranch;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -29,8 +30,9 @@ public class Teacher {
     @OneToMany(mappedBy = "teacher")
     private List<TeacherAssignment> teacherAssignments = new ArrayList<>();
 
-    @Column(length = 100)
-    private String branch;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TeachingBranch teachingBranch;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;

@@ -1,8 +1,8 @@
 package com.example.security_demo.services.dtos.requests.teacher;
 
+import com.example.security_demo.entities.enums.TeachingBranch;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -26,5 +26,5 @@ public class TeacherCreateRequest {
     private String phone;
 
     @NotBlank
-    private String branch;
+    private TeachingBranch teachingBranch;
 }

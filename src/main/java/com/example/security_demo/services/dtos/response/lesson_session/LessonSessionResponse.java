@@ -2,6 +2,7 @@ package com.example.security_demo.services.dtos.response.lesson_session;
 
 import com.example.security_demo.entities.enums.LessonDuration;
 import com.example.security_demo.entities.enums.LessonSessionStatus;
+import com.example.security_demo.entities.enums.TeachingBranch;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -18,7 +19,7 @@ public class LessonSessionResponse {
 
     private Long teacherId;
     private String teacherFullName;
-    private String teacherBranch;
+    private TeachingBranch teacherTeachingBranch;
 
     private String title;
 

@@ -29,7 +29,7 @@ public interface CourseMapper {
     CourseResponse toResponse(Course course);
 
     @Mapping(target = "teacherId", source = "teacher.id")
-    @Mapping(target = "branch", source = "teacher.branch")
+    @Mapping(target = "teachingBranch", source = "teacher.teachingBranch")
     @Mapping(
             target = "fullName",
             expression = "java(teacherAssignment.getTeacher().getUser().getFirstName() + \" \" + teacherAssignment.getTeacher().getUser().getLastName())"
