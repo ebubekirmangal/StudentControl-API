@@ -1,6 +1,6 @@
 package com.example.security_demo.services.dtos.requests.student;
 
-import jakarta.validation.constraints.NotBlank;
+import com.example.security_demo.entities.enums.EducationTrack;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -8,5 +8,5 @@ import lombok.Setter;
 @Setter
 public class StudentUpdateRequest {
 
-    private String department;
+    private EducationTrack EducationTrack;
 }

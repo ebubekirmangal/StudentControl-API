@@ -1,5 +1,6 @@
 package com.example.security_demo.entities;
 
+import com.example.security_demo.entities.enums.EducationTrack;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -29,7 +30,7 @@ public class Student {
     @Column(unique = true, nullable = false)
     private String studentNumber;
 
-    private String department;
+    private EducationTrack educationTrack;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
