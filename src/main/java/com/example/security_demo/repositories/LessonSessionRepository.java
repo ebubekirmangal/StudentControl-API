@@ -26,11 +26,6 @@ public interface LessonSessionRepository extends JpaRepository<LessonSession, Lo
 
     List<LessonSession> findAllByTeacherAssignment_Course_Id(Long courseId);
 
-    List<LessonSession> findAllByTeacherAssignment_Teacher_IdAndStartDateTimeLessThanAndEndDateTimeGreaterThan(
-            Long teacherId,
-            LocalDateTime newEndDateTime,
-            LocalDateTime newStartDateTime
-    );
     List<LessonSession> findAllByTeacherAssignment_Course_IdAndLessonSessionStatusAndStartDateTimeAfter(
             Long courseId,
             LessonSessionStatus status,

@@ -7,13 +7,7 @@ import java.util.Optional;
 
 public interface StudentRepository extends JpaRepository<Student,Long> {
 
-    Optional<Student> findByUser_Id(Long userId);
-
     Optional<Student> findById(Long id);
 
     Optional<Student> findByUser_Email(String email);
-
-    Optional<Student> findByStudentNumber(String studentNumber);
-
-    boolean existsByStudentNumber(String studentNumber);
 }

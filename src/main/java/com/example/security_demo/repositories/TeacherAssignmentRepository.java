@@ -12,11 +12,6 @@ public interface TeacherAssignmentRepository extends JpaRepository<TeacherAssign
     boolean existsByCourse_IdAndStatus(
             Long courseId, TeacherAssignmentStatus status);
 
-    boolean existsByCourse_IdAndTeacher_IdAndStatus(
-            Long courseId,
-            Long teacherId,
-            TeacherAssignmentStatus status);
-
     Optional<TeacherAssignment> findByCourse_IdAndTeacher_IdAndStatus(
             Long courseId,
             Long teacherId,

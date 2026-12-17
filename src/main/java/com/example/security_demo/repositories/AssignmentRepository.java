@@ -7,9 +7,5 @@ import java.util.List;
 
 public interface AssignmentRepository extends JpaRepository<Assignment, Long> {
 
-    List<Assignment> findAllByCourse_Id(Long courseId);
-
-    List<Assignment> findAllByLessonSession_Id(Long lessonSessionId);
-
     List<Assignment> findAllByCourse_IdOrderByDeadlineAsc(Long courseId);
 }

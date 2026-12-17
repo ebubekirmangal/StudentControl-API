@@ -8,8 +8,6 @@ import java.util.List;
 
 public interface CourseResourceRepository extends JpaRepository<CourseResource, Long> {
 
-    List<CourseResource> findAllByCourse_Id(Long courseId);
-
     List<CourseResource> findAllByCourse_IdAndStatus(
             Long courseId,
             CourseResourceStatus status
