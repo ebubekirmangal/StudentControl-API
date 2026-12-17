@@ -16,6 +16,9 @@ import lombok.Setter;
         uniqueConstraints = {
                 @UniqueConstraint(
                         columnNames = {"program_id", "course_definition_id"}
+                ),
+                @UniqueConstraint(
+                        columnNames = {"program_id", "display_order"}
                 )
         }
 )
@@ -36,6 +39,9 @@ public class ProgramCourse {
     @Column(nullable = false)
     private boolean mandatory = true;
 
-    @Column(nullable = false)
+    @Column(name = "display_order", nullable = false)
     private Integer displayOrder;
+
+    @Column(nullable = false)
+    private boolean active = true;
 }

@@ -4,9 +4,7 @@ import com.example.security_demo.entities.Assignment;
 import com.example.security_demo.services.dtos.requests.assignment.AssignmentCreateRequest;
 import com.example.security_demo.services.dtos.requests.assignment.AssignmentUpdateRequest;
 import com.example.security_demo.services.dtos.response.assignment.AssignmentResponse;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.MappingTarget;
+import org.mapstruct.*;
 
 import java.util.List;
 
@@ -18,13 +16,16 @@ public interface AssignmentMapper {
     @Mapping(target = "lessonSession", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "submissions", ignore = true)
+    @Mapping(target = "assignmentStatus", ignore = true)
     Assignment toEntity(AssignmentCreateRequest request);
 
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "course", ignore = true)
     @Mapping(target = "lessonSession", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "submissions", ignore = true)
+    @Mapping(target = "assignmentStatus", ignore = true)
     void updateEntity(
             AssignmentUpdateRequest request,
             @MappingTarget Assignment assignment

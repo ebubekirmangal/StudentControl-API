@@ -21,8 +21,9 @@ public interface StudentService {
     // Öğrenci güncelleme
     StudentResponse updateStudent(Long id, StudentUpdateRequest request);
 
-    // Öğrenci silme
-    void deleteStudent(Long id);
+    void deactivateStudent(Long id);
+
+    void activateStudent(Long id);
 
     StudentResponse getMyProfile();
 

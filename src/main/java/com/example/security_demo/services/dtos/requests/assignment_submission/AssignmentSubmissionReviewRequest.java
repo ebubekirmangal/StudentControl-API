@@ -1,6 +1,5 @@
-package com.example.security_demo.services.dtos.response.assignment_submission;
+package com.example.security_demo.services.dtos.requests.assignment_submission;
 
-import com.example.security_demo.entities.enums.TeacherReviewStatus;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
@@ -17,7 +16,4 @@ public class AssignmentSubmissionReviewRequest {
 
     @Size(max = 2000)
     private String feedback;
-
-    @NotNull
-    private TeacherReviewStatus teacherStatus;
 }

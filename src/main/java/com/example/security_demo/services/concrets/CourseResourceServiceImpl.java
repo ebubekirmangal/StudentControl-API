@@ -3,6 +3,7 @@ package com.example.security_demo.services.concrets;
 import com.example.security_demo.core.exceptions.ResourceNotFoundException;
 import com.example.security_demo.entities.Course;
 import com.example.security_demo.entities.CourseResource;
+import com.example.security_demo.entities.enums.CourseResourceStatus;
 import com.example.security_demo.repositories.CourseRepository;
 import com.example.security_demo.repositories.CourseResourceRepository;
 import com.example.security_demo.services.abstracts.CourseResourceService;
@@ -31,6 +32,10 @@ public class CourseResourceServiceImpl implements CourseResourceService {
         Course course = courseRepository.findById(request.getCourseId())
                 .orElseThrow(() -> new ResourceNotFoundException("Course not found id: "+request.getCourseId()));
 
+        if (!course.isActive()) {
+            throw new IllegalStateException("Cannot add resource to inactive course");
+        }
+
         CourseResource courseResource = courseResourceMapper.toEntity(request);
         courseResource.setCourse(course);
 
@@ -46,6 +51,9 @@ public class CourseResourceServiceImpl implements CourseResourceService {
         CourseResource courseResource = courseResourceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Course resource not found id: "+ id));
 
+        if (courseResource.getStatus() == CourseResourceStatus.DELETED) {
+            throw new ResourceNotFoundException("Course resource not found id: " + id);
+        }
         return courseResourceMapper.toResponse(courseResource);
     }
 
@@ -53,7 +61,8 @@ public class CourseResourceServiceImpl implements CourseResourceService {
     @Transactional(readOnly = true)
     public List<CourseResourceResponse> getAllResources() {
 
-        List<CourseResource> resources = courseResourceRepository.findAll();
+        List<CourseResource> resources =
+                courseResourceRepository.findAllByStatus(CourseResourceStatus.ACTIVE);
 
         return courseResourceMapper.toResponseList(resources);
     }
@@ -67,7 +76,10 @@ public class CourseResourceServiceImpl implements CourseResourceService {
         }
 
         List<CourseResource> resources =
-                courseResourceRepository.findAllByCourse_Id(courseId);
+                courseResourceRepository.findAllByCourse_IdAndStatus(
+                        courseId,
+                        CourseResourceStatus.ACTIVE
+                );
 
         return courseResourceMapper.toResponseList(resources);
     }
@@ -79,11 +91,14 @@ public class CourseResourceServiceImpl implements CourseResourceService {
         CourseResource courseResource = courseResourceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Course resource not found id: "+id));
 
+        if (courseResource.getStatus() == CourseResourceStatus.DELETED) {
+            throw new IllegalStateException("Deleted resource cannot be updated");
+        }
+
         courseResourceMapper.updateEntity(request, courseResource);
 
-        CourseResource updatedResource = courseResourceRepository.save(courseResource);
 
-        return courseResourceMapper.toResponse(updatedResource);
+        return courseResourceMapper.toResponse(courseResource);
     }
 
     @Override
@@ -91,8 +106,14 @@ public class CourseResourceServiceImpl implements CourseResourceService {
     public void deleteResource(Long id) {
 
         CourseResource courseResource = courseResourceRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Course resource not found id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Course resource not found id: " + id
+                ));
 
-        courseResourceRepository.delete(courseResource);
+        if (courseResource.getStatus() == CourseResourceStatus.DELETED) {
+            throw new IllegalStateException("Resource already deleted");
+        }
+
+        courseResource.setStatus(CourseResourceStatus.DELETED);
     }
 }

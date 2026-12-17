@@ -30,5 +30,6 @@ public class AssignmentCreateRequest {
     @Positive
     private Integer maxScore;
 
+    @Size(max = 2048)
     private String fileUrl;
 }

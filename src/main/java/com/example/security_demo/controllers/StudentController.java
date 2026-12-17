@@ -21,7 +21,7 @@ public class StudentController {
     private final StudentService studentService;
 
     @PreAuthorize("hasAuthority('ADMIN')")
-    @PostMapping("/create")
+    @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public StudentResponse createStudent(@RequestBody @Valid StudentCreateRequest request){
         return studentService.createStudent(request);
@@ -35,7 +35,7 @@ public class StudentController {
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
-    @GetMapping("/all-students")
+    @GetMapping
     @ResponseStatus(HttpStatus.OK)
     public List<StudentResponse> getAllStudents() {
         return studentService.getAllStudents();
@@ -49,10 +49,17 @@ public class StudentController {
     }
 
     @PreAuthorize("hasAuthority('ADMIN')")
-    @DeleteMapping("/{id}")
+    @PatchMapping("/{id}/deactivate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteStudent(@PathVariable Long id) {
-        studentService.deleteStudent(id);
+    public void deactivateStudent(@PathVariable Long id) {
+        studentService.deactivateStudent(id);
+    }
+
+    @PreAuthorize("hasAuthority('ADMIN')")
+    @PatchMapping("/{id}/activate")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void activateStudent(@PathVariable Long id) {
+        studentService.activateStudent(id);
     }
 
     @PreAuthorize("hasAuthority('STUDENT')")

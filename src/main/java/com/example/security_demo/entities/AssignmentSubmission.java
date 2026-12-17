@@ -46,11 +46,11 @@ public class AssignmentSubmission {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private StudentSubmissionStatus studentStatus;
+    private StudentSubmissionStatus studentStatus = StudentSubmissionStatus.PENDING;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private TeacherReviewStatus teacherStatus;
+    private TeacherReviewStatus teacherStatus = TeacherReviewStatus.PENDING;
     //TODO: Maybe future I can added review entity
 
 }

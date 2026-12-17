@@ -8,6 +8,7 @@ import com.example.security_demo.entities.LessonSession;
 import com.example.security_demo.entities.SessionEnrollment;
 import com.example.security_demo.entities.enums.AttendanceStatus;
 import com.example.security_demo.entities.enums.EnrollmentStatus;
+import com.example.security_demo.entities.enums.LessonSessionStatus;
 import com.example.security_demo.repositories.EnrollmentRepository;
 import com.example.security_demo.repositories.LessonSessionRepository;
 import com.example.security_demo.repositories.SessionEnrollmentRepository;
@@ -41,6 +42,14 @@ public class SessionEnrollmentServiceImpl implements SessionEnrollmentService {
         // 2. Öğrenci kurs kaydını bul
         Enrollment enrollment = enrollmentRepository.findById(enrollmentId)
                 .orElseThrow(() -> new ResourceNotFoundException("Enrollment not found id :"+ enrollmentId));
+        //Ders oturumu SCHEDULED olmalı.
+        if (lessonSession.getLessonSessionStatus() != LessonSessionStatus.SCHEDULED) {
+            throw new BusinessException("Only scheduled lessons accept students");
+        }
+        //Ders henüz başlamamış olmalı.
+        if (!lessonSession.getStartDateTime().isAfter(LocalDateTime.now())) {
+            throw new BusinessException("Students cannot be assigned after the lesson starts");
+        }
 
         // 3. Enrollment aktif mi kontrol et
         if (enrollment.getEnrollmentStatus() != EnrollmentStatus.ACTIVE) {
@@ -109,25 +118,56 @@ public class SessionEnrollmentServiceImpl implements SessionEnrollmentService {
 
     @Override
     @Transactional
-    public SessionEnrollmentResponse updateAttendance(Long id, AttendanceStatus attendanceStatus) {
+    public SessionEnrollmentResponse updateAttendance(
+            Long id,
+            AttendanceStatus attendanceStatus) {
 
         SessionEnrollment sessionEnrollment = sessionEnrollmentRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Lesson session student not found id: "+id));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Session enrollment not found id: " + id
+                ));
+
+        LessonSession lessonSession = sessionEnrollment.getLessonSession();
+
+        if (lessonSession.getLessonSessionStatus() != LessonSessionStatus.SCHEDULED) {
+            throw new BusinessException("Attendance can only be updated for scheduled lessons");
+        }
+
+        if (sessionEnrollment.getAttendanceStatus() == AttendanceStatus.CANCELLED) {
+            throw new BusinessException("Cancelled assignment cannot be marked");
+        }
+
+        if (attendanceStatus == null ||
+                attendanceStatus == AttendanceStatus.ASSIGNED ||
+                attendanceStatus == AttendanceStatus.CANCELLED) {
+            throw new BusinessException("Invalid attendance status");
+        }
 
         sessionEnrollment.setAttendanceStatus(attendanceStatus);
         sessionEnrollment.setMarkedAt(LocalDateTime.now());
 
-        SessionEnrollment updated = sessionEnrollmentRepository.save(sessionEnrollment);
-
-        return sessionEnrollmentMapper.toResponse(updated);
+        return sessionEnrollmentMapper.toResponse(sessionEnrollment);
     }
 
     @Override
     @Transactional
-    public void delete(Long id) {
-        SessionEnrollment sessionEnrollment = sessionEnrollmentRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Lesson session student not found id: " +id));
+    public void cancelAssignment(Long id) {
 
-        sessionEnrollmentRepository.delete(sessionEnrollment);
+        SessionEnrollment sessionEnrollment = sessionEnrollmentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Session enrollment not found id: " + id
+                ));
+
+        LessonSession lessonSession = sessionEnrollment.getLessonSession();
+
+        if (lessonSession.getLessonSessionStatus() != LessonSessionStatus.SCHEDULED) {
+            throw new BusinessException("Only scheduled lessons can be modified");
+        }
+
+        if (sessionEnrollment.getAttendanceStatus() != AttendanceStatus.ASSIGNED) {
+            throw new BusinessException("Only unmarked assignments can be cancelled");
+        }
+
+        sessionEnrollment.setAttendanceStatus(AttendanceStatus.CANCELLED);
     }
 }

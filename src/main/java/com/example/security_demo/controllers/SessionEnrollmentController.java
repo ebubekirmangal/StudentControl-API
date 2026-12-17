@@ -16,7 +16,6 @@ public class SessionEnrollmentController {
 
     private final SessionEnrollmentService sessionEnrollmentService;
 
-    // Manuel öğrenci atama
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public SessionEnrollmentResponse create(
@@ -26,21 +25,18 @@ public class SessionEnrollmentController {
         return sessionEnrollmentService.create(lessonSessionId, enrollmentId);
     }
 
-    // ID ile kayıt getir
     @GetMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public SessionEnrollmentResponse getById(@PathVariable Long id) {
         return sessionEnrollmentService.getById(id);
     }
 
-    // Tüm kayıtları getir
     @GetMapping
     @ResponseStatus(HttpStatus.OK)
     public List<SessionEnrollmentResponse> getAll() {
         return sessionEnrollmentService.getAll();
     }
 
-    // Ders oturumundaki öğrencileri getir
     @GetMapping("/lesson-session/{lessonSessionId}")
     @ResponseStatus(HttpStatus.OK)
     public List<SessionEnrollmentResponse> getByLessonSessionId(
@@ -49,7 +45,6 @@ public class SessionEnrollmentController {
         return sessionEnrollmentService.getByLessonSessionId(lessonSessionId);
     }
 
-    // Öğrencinin ders oturumlarını getir
     @GetMapping("/enrollment/{enrollmentId}")
     @ResponseStatus(HttpStatus.OK)
     public List<SessionEnrollmentResponse> getByEnrollmentId(
@@ -58,7 +53,6 @@ public class SessionEnrollmentController {
         return sessionEnrollmentService.getByEnrollmentId(enrollmentId);
     }
 
-    // Yoklama durumunu güncelle
     @PatchMapping("/{id}/attendance")
     @ResponseStatus(HttpStatus.OK)
     public SessionEnrollmentResponse updateAttendance(
@@ -68,10 +62,10 @@ public class SessionEnrollmentController {
         return sessionEnrollmentService.updateAttendance(id, attendanceStatus);
     }
 
-    @DeleteMapping("/{id}")
+    @PatchMapping("/{id}/cancel")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
-        sessionEnrollmentService.delete(id);
+    public void cancelAssignment(@PathVariable Long id) {
+        sessionEnrollmentService.cancelAssignment(id);
     }
 }
 

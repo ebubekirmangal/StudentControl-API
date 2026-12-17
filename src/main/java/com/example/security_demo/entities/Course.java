@@ -26,7 +26,8 @@ public class Course {
     @Column(length = 30)
     private String academicTerm; // Örn: 2026-FALL, 2027-SPRING
 
-    private Boolean active = true;
+    @Column(nullable = false)
+    private boolean active = true;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

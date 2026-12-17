@@ -7,6 +7,7 @@ import com.example.security_demo.services.dtos.response.course_resource.CourseRe
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,7 +19,8 @@ public class CourseResourceController {
 
     private final CourseResourceService courseResourceService;
 
-    @PostMapping("/create")
+    @PostMapping
+    @PreAuthorize("hasAuthority('ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
     public CourseResourceResponse createResource(
             @Valid @RequestBody CourseResourceCreateRequest request) {
@@ -27,13 +29,15 @@ public class CourseResourceController {
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'TEACHER', 'STUDENT')")
     @ResponseStatus(HttpStatus.OK)
     public CourseResourceResponse getResourceById(@PathVariable Long id) {
 
         return courseResourceService.getResourceById(id);
     }
 
-    @GetMapping("/all-resources")
+    @GetMapping
+    @PreAuthorize("hasAuthority('ADMIN')")
     @ResponseStatus(HttpStatus.OK)
     public List<CourseResourceResponse> getAllResources() {
 
@@ -41,6 +45,7 @@ public class CourseResourceController {
     }
 
     @GetMapping("/course/{courseId}")
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'TEACHER', 'STUDENT')")
     @ResponseStatus(HttpStatus.OK)
     public List<CourseResourceResponse> getResourcesByCourseId(
             @PathVariable Long courseId) {
@@ -48,7 +53,8 @@ public class CourseResourceController {
         return courseResourceService.getResourcesByCourseId(courseId);
     }
 
-    @PutMapping("/{id}")
+    @PatchMapping("/{id}")
+    @PreAuthorize("hasAuthority('ADMIN')")
     @ResponseStatus(HttpStatus.OK)
     public CourseResourceResponse updateResource(
             @PathVariable Long id,
@@ -57,7 +63,8 @@ public class CourseResourceController {
         return courseResourceService.updateResource(id, request);
     }
 
-    @DeleteMapping("/{id}")
+    @PatchMapping("/{id}/delete")
+    @PreAuthorize("hasAuthority('ADMIN')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteResource(@PathVariable Long id) {
 

@@ -5,6 +5,8 @@ import com.example.security_demo.core.exceptions.ResourceNotFoundException;
 import com.example.security_demo.entities.Assignment;
 import com.example.security_demo.entities.Course;
 import com.example.security_demo.entities.LessonSession;
+import com.example.security_demo.entities.enums.AssignmentStatus;
+import com.example.security_demo.entities.enums.LessonSessionStatus;
 import com.example.security_demo.repositories.AssignmentRepository;
 import com.example.security_demo.repositories.CourseRepository;
 import com.example.security_demo.repositories.LessonSessionRepository;
@@ -33,17 +35,28 @@ public class AssignmentServiceImpl implements AssignmentService {
     public AssignmentResponse createAssignment(AssignmentCreateRequest request) {
 
         Course course = courseRepository.findById(request.getCourseId())
-                .orElseThrow(() -> new ResourceNotFoundException("Course not found"));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Course not found id: " + request.getCourseId()
+                ));
+
+        if (!course.isActive()) {
+            throw new BusinessException("Course is not active");
+        }
 
         Assignment assignment = assignmentMapper.toEntity(request);
         assignment.setCourse(course);
 
         if (request.getLessonSessionId() != null) {
+
             LessonSession lessonSession = lessonSessionRepository
                     .findById(request.getLessonSessionId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Lesson session not found"));
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Lesson session not found id: " + request.getLessonSessionId()
+                    ));
 
             validateLessonSessionCourse(lessonSession, course);
+            validateLessonSessionStatus(lessonSession);
+
             assignment.setLessonSession(lessonSession);
         }
 
@@ -56,8 +69,7 @@ public class AssignmentServiceImpl implements AssignmentService {
     @Transactional(readOnly = true)
     public AssignmentResponse getAssignmentById(Long id) {
 
-        Assignment assignment = assignmentRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Assignment not found"));
+        Assignment assignment = findAssignmentById(id);
 
         return assignmentMapper.toResponse(assignment);
     }
@@ -66,9 +78,9 @@ public class AssignmentServiceImpl implements AssignmentService {
     @Transactional(readOnly = true)
     public List<AssignmentResponse> getAllAssignments() {
 
-        List<Assignment> assignments = assignmentRepository.findAll();
-
-        return assignmentMapper.toResponseList(assignments);
+        return assignmentMapper.toResponseList(
+                assignmentRepository.findAll()
+        );
     }
 
     @Override
@@ -76,57 +88,64 @@ public class AssignmentServiceImpl implements AssignmentService {
     public List<AssignmentResponse> getAssignmentsByCourseId(Long courseId) {
 
         if (!courseRepository.existsById(courseId)) {
-            throw new ResourceNotFoundException("Course not found");
+            throw new ResourceNotFoundException(
+                    "Course not found id: " + courseId
+            );
         }
 
-        List<Assignment> assignments =
-                assignmentRepository.findAllByCourse_IdOrderByDeadlineAsc(courseId);
-
-        return assignmentMapper.toResponseList(assignments);
+        return assignmentMapper.toResponseList(
+                assignmentRepository.findAllByCourse_IdOrderByDeadlineAsc(courseId)
+        );
     }
 
     @Override
     @Transactional
-    public AssignmentResponse updateAssignment(Long id, AssignmentUpdateRequest request) {
+    public AssignmentResponse updateAssignment(
+            Long id,
+            AssignmentUpdateRequest request
+    ) {
 
-        Assignment assignment = assignmentRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Assignment not found"));
+        Assignment assignment = findAssignmentById(id);
 
-        if (request.getLessonSessionId() != null) {
+        if (assignment.getAssignmentStatus() != AssignmentStatus.ACTIVE) {
+            throw new BusinessException("Only active assignments can be updated");
+        }
 
-            LessonSession lessonSession = lessonSessionRepository
-                    .findById(request.getLessonSessionId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Lesson session not found"));
-
-            validateLessonSessionCourse(lessonSession, assignment.getCourse());
-
-            assignment.setLessonSession(lessonSession);
-
-        } else {
-            assignment.setLessonSession(null);
+        if (request.getTitle() != null && request.getTitle().isBlank()) {
+            throw new BusinessException("Assignment title cannot be blank");
         }
 
         assignmentMapper.updateEntity(request, assignment);
 
-        Assignment updatedAssignment = assignmentRepository.save(assignment);
-
-        return assignmentMapper.toResponse(updatedAssignment);
+        return assignmentMapper.toResponse(assignment);
     }
 
     @Override
     @Transactional
-    public void deleteAssignment(Long id) {
+    public void cancelAssignment(Long id) {
 
-        Assignment assignment = assignmentRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Assignment not found"));
+        Assignment assignment = findAssignmentById(id);
 
-        assignmentRepository.delete(assignment);
+        if (assignment.getAssignmentStatus() != AssignmentStatus.ACTIVE) {
+            throw new BusinessException("Only active assignments can be cancelled");
+        }
+
+        assignment.setAssignmentStatus(AssignmentStatus.CANCELLED);
+    }
+
+    private Assignment findAssignmentById(Long id) {
+
+        return assignmentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Assignment not found id: " + id
+                ));
     }
 
     private void validateLessonSessionCourse(
             LessonSession lessonSession,
             Course course
     ) {
+
         Long sessionCourseId = lessonSession.getTeacherAssignment()
                 .getCourse()
                 .getId();
@@ -134,6 +153,15 @@ public class AssignmentServiceImpl implements AssignmentService {
         if (!sessionCourseId.equals(course.getId())) {
             throw new BusinessException(
                     "Lesson session does not belong to the selected course"
+            );
+        }
+    }
+
+    private void validateLessonSessionStatus(LessonSession lessonSession) {
+
+        if (lessonSession.getLessonSessionStatus() != LessonSessionStatus.SCHEDULED) {
+            throw new BusinessException(
+                    "Assignment can only be linked to scheduled lessons"
             );
         }
     }

@@ -18,7 +18,7 @@ public class CourseController {
 
     private final CourseService courseService;
 
-    @PostMapping("/create")
+    @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CourseResponse createCourse(@RequestBody @Valid CourseCreateRequest request){
         return courseService.createCourse(request);
@@ -30,7 +30,7 @@ public class CourseController {
         return courseService.getCourseById(id);
     }
 
-    @GetMapping("/all-courses")
+    @GetMapping
     @ResponseStatus(HttpStatus.OK)
     public List<CourseResponse> getAllCourses() {
         return courseService.getAllCourses();
@@ -41,9 +41,17 @@ public class CourseController {
         return courseService.updateCourse(id, request);
     }
 
-    @DeleteMapping("/{id}")
+    @PatchMapping("/{id}/deactivate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteCourse(@PathVariable Long id) {
-        courseService.deleteCourse(id);
+    public void deactivateCourse(@PathVariable Long id) {
+
+        courseService.deactivateCourse(id);
+    }
+
+    @PatchMapping("/{id}/activate")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void activateCourse(@PathVariable Long id) {
+
+        courseService.activateCourse(id);
     }
 }

@@ -37,7 +37,7 @@ public class TeacherAssignmentController {
 
         return teacherAssignmentService.getCoursesByTeacher(teacherId);
     }
-    @DeleteMapping
+    @PatchMapping("/end")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void removeTeacherFromCourse(@RequestParam Long courseId,@RequestParam Long teacherId){
 

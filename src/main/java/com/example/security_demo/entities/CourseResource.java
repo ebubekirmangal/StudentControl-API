@@ -1,5 +1,6 @@
 package com.example.security_demo.entities;
 
+import com.example.security_demo.entities.enums.CourseResourceStatus;
 import com.example.security_demo.entities.enums.ResourceType;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -37,6 +38,10 @@ public class CourseResource {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ResourceType resourceType;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private CourseResourceStatus status = CourseResourceStatus.ACTIVE;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;

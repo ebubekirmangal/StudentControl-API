@@ -85,16 +85,31 @@ public class CourseDefinitionServiceImpl implements CourseDefinitionService {
 
     @Override
     @Transactional
-    public void deleteCourseDefinition(Long id) {
+    public void deactivateCourseDefinition(Long id) {
 
         CourseDefinition courseDefinition = courseDefinitionRepository.findById(id)
-                .orElseThrow(()-> new ResourceNotFoundException("courseDefinition id not found"));
-        if (!courseDefinition.getCourses().isEmpty()) {
-            throw new BusinessException(
-                    "Cannot delete course definition because it has associated courses."
-            );
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Course definition not found"));
+
+        if (!courseDefinition.isActive()) {
+            throw new BusinessException("Course definition is already inactive");
         }
 
-        courseDefinitionRepository.delete(courseDefinition);
+        courseDefinition.setActive(false);
+    }
+
+    @Override
+    @Transactional
+    public void activateCourseDefinition(Long id) {
+
+        CourseDefinition courseDefinition = courseDefinitionRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Course definition not found"));
+
+        if (courseDefinition.isActive()) {
+            throw new BusinessException("Course definition is already active");
+        }
+
+        courseDefinition.setActive(true);
     }
 }

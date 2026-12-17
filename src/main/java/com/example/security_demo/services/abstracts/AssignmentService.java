@@ -21,5 +21,5 @@ public interface AssignmentService {
             AssignmentUpdateRequest request
     );
 
-    void deleteAssignment(Long id);
+    void cancelAssignment(Long id);
 }

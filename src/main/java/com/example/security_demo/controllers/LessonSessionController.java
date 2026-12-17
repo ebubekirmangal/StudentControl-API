@@ -18,7 +18,7 @@ public class LessonSessionController {
 
     private final LessonSessionService lessonSessionService;
 
-    @PostMapping("/create")
+    @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public LessonSessionResponse createLessonSession(
             @Valid @RequestBody LessonSessionCreateRequest request) {
@@ -32,7 +32,7 @@ public class LessonSessionController {
         return lessonSessionService.getLessonSessionById(id);
     }
 
-    @GetMapping("/all-sessions")
+    @GetMapping
     @ResponseStatus(HttpStatus.OK)
     public List<LessonSessionResponse> getAllLessonSessions() {
         return lessonSessionService.getAllLessonSessions();
@@ -53,9 +53,15 @@ public class LessonSessionController {
         return lessonSessionService.updateLessonSession(id, request);
     }
 
-    @DeleteMapping("/{id}")
+    @PatchMapping("/{id}/cancel")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteLessonSession(@PathVariable Long id) {
-        lessonSessionService.deleteLessonSession(id);
+    public void cancelLessonSession(@PathVariable Long id) {
+        lessonSessionService.cancelLessonSession(id);
+    }
+
+    @PatchMapping("/{id}/complete")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void completeLessonSession(@PathVariable Long id) {
+        lessonSessionService.completeLessonSession(id);
     }
 }

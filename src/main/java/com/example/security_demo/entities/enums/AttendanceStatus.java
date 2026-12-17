@@ -4,5 +4,6 @@ public enum AttendanceStatus {
     ASSIGNED,
     ATTENDED,
     ABSENT,
-    EXCUSED
+    EXCUSED,
+    CANCELLED
 }

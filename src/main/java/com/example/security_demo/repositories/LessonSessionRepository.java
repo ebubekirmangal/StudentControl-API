@@ -9,16 +9,17 @@ import java.util.List;
 
 public interface LessonSessionRepository extends JpaRepository<LessonSession, Long> {
 
-    //for create
-    boolean existsByTeacherAssignment_Teacher_IdAndStartDateTimeLessThanAndEndDateTimeGreaterThan(
+    boolean existsByTeacherAssignment_Teacher_IdAndLessonSessionStatusAndStartDateTimeLessThanAndEndDateTimeGreaterThan(
             Long teacherId,
+            LessonSessionStatus status,
             LocalDateTime newEndDateTime,
             LocalDateTime newStartDateTime
     );
-    //for update
-    boolean existsByTeacherAssignment_Teacher_IdAndIdNotAndStartDateTimeLessThanAndEndDateTimeGreaterThan(
+
+    boolean existsByTeacherAssignment_Teacher_IdAndIdNotAndLessonSessionStatusAndStartDateTimeLessThanAndEndDateTimeGreaterThan(
             Long teacherId,
             Long lessonSessionId,
+            LessonSessionStatus status,
             LocalDateTime newEndDateTime,
             LocalDateTime newStartDateTime
     );

@@ -1,7 +1,6 @@
 package com.example.security_demo.services.abstracts;
 
 import com.example.security_demo.services.dtos.requests.enrollment.EnrollmentCreateRequest;
-import com.example.security_demo.services.dtos.requests.enrollment.EnrollmentUpdateRequest;
 import com.example.security_demo.services.dtos.response.enrollment.EnrollmentResponse;
 
 import java.util.List;
@@ -18,10 +17,9 @@ public interface EnrollmentService {
 
     List<EnrollmentResponse> getEnrollmentsByCourseId(Long courseId);
 
-    EnrollmentResponse updateEnrollmentStatus(
-            Long id,
-            EnrollmentUpdateRequest request
-    );
+    void suspendEnrollment(Long id);
 
-    void deleteEnrollment(Long id);
+    void cancelEnrollment(Long id);
+
+    void completeEnrollment(Long id);
 }

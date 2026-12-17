@@ -10,7 +10,6 @@ import com.example.security_demo.entities.enums.LessonSessionStatus;
 import com.example.security_demo.repositories.*;
 import com.example.security_demo.services.abstracts.EnrollmentService;
 import com.example.security_demo.services.dtos.requests.enrollment.EnrollmentCreateRequest;
-import com.example.security_demo.services.dtos.requests.enrollment.EnrollmentUpdateRequest;
 import com.example.security_demo.services.dtos.response.enrollment.EnrollmentResponse;
 import com.example.security_demo.services.mappers.EnrollmentMapper;
 import lombok.RequiredArgsConstructor;
@@ -41,6 +40,10 @@ public class EnrollmentServiceImpl implements EnrollmentService {
 
         Student student = studentRepository.findById(request.getStudentId())
                 .orElseThrow(() -> new ResourceNotFoundException("Student not found"));
+
+        if (!course.isActive()) {
+            throw new BusinessException("Cannot enroll in an inactive course");
+        }
 
         if (enrollmentRepository.existsByStudent_IdAndCourse_Id(
                 request.getStudentId(), request.getCourseId())) {
@@ -131,26 +134,72 @@ public class EnrollmentServiceImpl implements EnrollmentService {
         return enrollments.stream().map(enrollmentMapper::toResponse).toList();
     }
 
-    @Override
-    @Transactional
-    public EnrollmentResponse updateEnrollmentStatus(Long id, EnrollmentUpdateRequest request) {
+    private void cancelFutureSessionEnrollments(Enrollment enrollment) {
 
-        Enrollment enrollment = enrollmentRepository.findById(id)
-                .orElseThrow(()-> new ResourceNotFoundException("Enrollment not found"));
-        enrollmentMapper.updateEnrollmentStatus(request,enrollment);
+        LocalDateTime now = LocalDateTime.now();
 
+        for (SessionEnrollment sessionEnrollment : enrollment.getSessionEnrollments()) {
 
-        return enrollmentMapper.toResponse(enrollment);
+            LessonSession lessonSession = sessionEnrollment.getLessonSession();
+
+            if (lessonSession.getStartDateTime().isAfter(now)
+                    && lessonSession.getLessonSessionStatus() == LessonSessionStatus.SCHEDULED
+                    && sessionEnrollment.getAttendanceStatus() == AttendanceStatus.ASSIGNED) {
+
+                sessionEnrollment.setAttendanceStatus(AttendanceStatus.CANCELLED);
+            }
+        }
     }
 
     @Override
     @Transactional
-    public void deleteEnrollment(Long id) {
+    public void suspendEnrollment(Long id) {
 
         Enrollment enrollment = enrollmentRepository.findById(id)
-                .orElseThrow(()-> new ResourceNotFoundException("Enrollment not found"));
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Enrollment not found"));
 
-        enrollmentRepository.delete(enrollment);
-//TODO: ilişki kontrollü silme
+        if (enrollment.getEnrollmentStatus() != EnrollmentStatus.ACTIVE) {
+            throw new BusinessException("Only active enrollments can be suspended");
+        }
+
+        enrollment.setEnrollmentStatus(EnrollmentStatus.SUSPENDED);
+
+        cancelFutureSessionEnrollments(enrollment);
+    }
+
+    @Override
+    @Transactional
+    public void cancelEnrollment(Long id) {
+
+        Enrollment enrollment = enrollmentRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Enrollment not found"));
+
+        if (enrollment.getEnrollmentStatus() != EnrollmentStatus.ACTIVE
+                && enrollment.getEnrollmentStatus() != EnrollmentStatus.SUSPENDED) {
+            throw new BusinessException("Enrollment cannot be cancelled");
+        }
+
+        enrollment.setEnrollmentStatus(EnrollmentStatus.CANCELLED);
+
+        cancelFutureSessionEnrollments(enrollment);
+    }
+
+    @Override
+    @Transactional
+    public void completeEnrollment(Long id) {
+
+        Enrollment enrollment = enrollmentRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Enrollment not found"));
+
+        if (enrollment.getEnrollmentStatus() != EnrollmentStatus.ACTIVE) {
+            throw new BusinessException("Only active enrollments can be completed");
+        }
+
+        enrollment.setEnrollmentStatus(EnrollmentStatus.COMPLETED);
+
+        cancelFutureSessionEnrollments(enrollment);
     }
 }

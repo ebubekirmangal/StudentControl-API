@@ -43,6 +43,9 @@ public class CourseDefinition {
 
     private Integer gradeLevel;
 
+    @Column(nullable = false)
+    private boolean active = true;
+
     @OneToMany(mappedBy = "courseDefinition")
     private List<ProgramCourse> programCourses = new ArrayList<>();
 

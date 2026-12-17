@@ -2,7 +2,6 @@ package com.example.security_demo.services.mappers;
 
 import com.example.security_demo.entities.Enrollment;
 import com.example.security_demo.services.dtos.requests.enrollment.EnrollmentCreateRequest;
-import com.example.security_demo.services.dtos.requests.enrollment.EnrollmentUpdateRequest;
 import com.example.security_demo.services.dtos.response.enrollment.EnrollmentResponse;
 import org.mapstruct.*;
 
@@ -30,19 +29,4 @@ public interface EnrollmentMapper {
     @Mapping(target = "programEnrollmentId", source = "programEnrollment.id")
     EnrollmentResponse toResponse(Enrollment enrollment);
 
-    @BeanMapping(
-            nullValuePropertyMappingStrategy =
-                    NullValuePropertyMappingStrategy.IGNORE
-    )
-    @Mapping(target = "id", ignore = true)
-    @Mapping(target = "student", ignore = true)
-    @Mapping(target = "course", ignore = true)
-    @Mapping(target = "programEnrollment", ignore = true)
-    @Mapping(target = "sessionEnrollments", ignore = true)
-    @Mapping(target = "assignmentSubmissions", ignore = true)
-    @Mapping(target = "enrollmentDate", ignore = true)
-    void updateEnrollmentStatus(
-            EnrollmentUpdateRequest request,
-            @MappingTarget Enrollment enrollment
-    );
 }

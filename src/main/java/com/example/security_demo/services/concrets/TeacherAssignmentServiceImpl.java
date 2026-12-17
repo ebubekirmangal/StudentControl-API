@@ -5,6 +5,7 @@ import com.example.security_demo.core.exceptions.ResourceNotFoundException;
 import com.example.security_demo.entities.Course;
 import com.example.security_demo.entities.Teacher;
 import com.example.security_demo.entities.TeacherAssignment;
+import com.example.security_demo.entities.enums.TeacherAssignmentStatus;
 import com.example.security_demo.repositories.CourseRepository;
 import com.example.security_demo.repositories.TeacherAssignmentRepository;
 import com.example.security_demo.repositories.TeacherRepository;
@@ -18,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -35,22 +37,44 @@ public class TeacherAssignmentServiceImpl implements TeacherAssignmentService {
     public TeacherAssignmentResponse assignTeacherToCourse(Long courseId, Long teacherId) {
 
         Course course = courseRepository.findById(courseId)
-                .orElseThrow(()-> new ResourceNotFoundException("Course not found id: " + courseId));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Course not found id: " + courseId));
 
         Teacher teacher = teacherRepository.findById(teacherId)
-                .orElseThrow(()->new ResourceNotFoundException("Teacher not found id: " + teacherId));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Teacher not found id: " + teacherId));
 
-        if (teacherAssignmentRepository.existsByCourse_IdAndTeacher_Id(courseId, teacherId)) {
+        // Ders aktif mi?
+        if (!course.isActive()) {
+            throw new IllegalStateException("Course is not active");
+        }
+
+        // Öğretmen aktif mi?
+        if (!teacher.getUser().isEnabled()) {
+            throw new IllegalStateException("Teacher is not active");
+        }
+
+        // Öğretmenin branşı dersin branşıyla uyuşuyor mu?
+        if (teacher.getTeachingBranch() !=
+                course.getCourseDefinition().getSubjectBranch()) {
+            throw new IllegalStateException(
+                    "Teacher branch does not match course subject branch");
+        }
+
+        // Dersin zaten aktif bir öğretmeni var mı?
+        if (teacherAssignmentRepository.existsByCourse_IdAndStatus(
+                courseId, TeacherAssignmentStatus.ACTIVE)) {
             throw new DuplicateResourceException(
-                    "Teacher is already assigned to this course"
-            );
+                    "Course already has an active teacher");
         }
 
         TeacherAssignment teacherAssignment = new TeacherAssignment();
         teacherAssignment.setCourse(course);
         teacherAssignment.setTeacher(teacher);
+        teacherAssignment.setStatus(TeacherAssignmentStatus.ACTIVE);
 
-        TeacherAssignment savedTeacherAssignment = teacherAssignmentRepository.save(teacherAssignment);
+        TeacherAssignment savedTeacherAssignment =
+                teacherAssignmentRepository.save(teacherAssignment);
 
         return teacherAssignmentMapper.toResponse(savedTeacherAssignment);
     }
@@ -59,10 +83,17 @@ public class TeacherAssignmentServiceImpl implements TeacherAssignmentService {
     @Transactional
     public void removeTeacherFromCourse(Long courseId, Long teacherId) {
 
-        TeacherAssignment teacherAssignment = teacherAssignmentRepository.findByCourse_IdAndTeacher_Id(courseId,teacherId)
-                .orElseThrow(()->new ResourceNotFoundException("Teacher assignment not found"));
+        TeacherAssignment teacherAssignment =
+                teacherAssignmentRepository
+                        .findByCourse_IdAndTeacher_IdAndStatus(
+                                courseId,
+                                teacherId,
+                                TeacherAssignmentStatus.ACTIVE)
+                        .orElseThrow(() -> new ResourceNotFoundException(
+                                "Active teacher assignment not found"));
 
-        teacherAssignmentRepository.delete(teacherAssignment);
+        teacherAssignment.setStatus(TeacherAssignmentStatus.ENDED);
+        teacherAssignment.setEndedAt(LocalDateTime.now());
     }
 
     @Override
@@ -70,12 +101,17 @@ public class TeacherAssignmentServiceImpl implements TeacherAssignmentService {
     public List<TeacherInfoResponse> getTeachersByCourse(Long courseId) {
 
         if (!courseRepository.existsById(courseId)) {
-            throw new ResourceNotFoundException("Course not found id: " + courseId);
+            throw new ResourceNotFoundException(
+                    "Course not found id: " + courseId);
         }
 
-        List<TeacherAssignment> teacherAssignments = teacherAssignmentRepository.findAllByCourse_Id(courseId);
+        List<TeacherAssignment> teacherAssignments =
+                teacherAssignmentRepository.findAllByCourse_IdAndStatus(
+                        courseId, TeacherAssignmentStatus.ACTIVE);
 
-        return teacherAssignments.stream().map(courseMapper::toTeacherInfo).toList();
+        return teacherAssignments.stream()
+                .map(courseMapper::toTeacherInfo)
+                .toList();
     }
 
     @Override
@@ -83,13 +119,17 @@ public class TeacherAssignmentServiceImpl implements TeacherAssignmentService {
     public List<CourseResponse> getCoursesByTeacher(Long teacherId) {
 
         if (!teacherRepository.existsById(teacherId)) {
-            throw new ResourceNotFoundException("Teacher not found id: " + teacherId);
+            throw new ResourceNotFoundException(
+                    "Teacher not found id: " + teacherId);
         }
 
         List<TeacherAssignment> assignments =
-                teacherAssignmentRepository.findAllByTeacher_Id(teacherId);
+                teacherAssignmentRepository.findAllByTeacher_IdAndStatus(
+                        teacherId, TeacherAssignmentStatus.ACTIVE);
 
-        return assignments.stream().map(assignment-> courseMapper.toResponse(assignment.getCourse())).toList();
+        return assignments.stream()
+                .map(assignment -> courseMapper.toResponse(assignment.getCourse()))
+                .toList();
     }
 
 }

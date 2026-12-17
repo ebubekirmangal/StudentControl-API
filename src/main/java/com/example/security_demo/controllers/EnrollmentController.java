@@ -2,7 +2,6 @@ package com.example.security_demo.controllers;
 
 import com.example.security_demo.services.abstracts.EnrollmentService;
 import com.example.security_demo.services.dtos.requests.enrollment.EnrollmentCreateRequest;
-import com.example.security_demo.services.dtos.requests.enrollment.EnrollmentUpdateRequest;
 import com.example.security_demo.services.dtos.response.enrollment.EnrollmentResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +17,7 @@ public class EnrollmentController {
 
     private final EnrollmentService enrollmentService;
 
-    @PostMapping("/create")
+    @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public EnrollmentResponse enrollStudent(@RequestBody @Valid EnrollmentCreateRequest request){
         return enrollmentService.enrollStudent(request);
@@ -40,20 +39,27 @@ public class EnrollmentController {
         return enrollmentService.getEnrollmentsByCourseId(courseId);
     }
 
-    @GetMapping("/all-enrollments")
+    @GetMapping
     @ResponseStatus(HttpStatus.OK)
     public List<EnrollmentResponse> getAllEnrollments() {
         return enrollmentService.getAllEnrollments();
     }
-    @PostMapping("/{id}")
-    @ResponseStatus(HttpStatus.OK)
-    public EnrollmentResponse updateEnrollmentStatus(@PathVariable Long id, @RequestBody @Valid EnrollmentUpdateRequest request) {
-        return enrollmentService.updateEnrollmentStatus(id, request);
+
+    @PatchMapping("/{id}/suspend")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void suspendEnrollment(@PathVariable Long id) {
+        enrollmentService.suspendEnrollment(id);
     }
 
-    @DeleteMapping("/{id}")
+    @PatchMapping("/{id}/cancel")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteEnrollment(@PathVariable Long id) {
-        enrollmentService.deleteEnrollment(id);
+    public void cancelEnrollment(@PathVariable Long id) {
+        enrollmentService.cancelEnrollment(id);
+    }
+
+    @PatchMapping("/{id}/complete")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void completeEnrollment(@PathVariable Long id) {
+        enrollmentService.completeEnrollment(id);
     }
 }

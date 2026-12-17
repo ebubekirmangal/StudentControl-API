@@ -35,6 +35,10 @@ public class CourseServiceImpl implements CourseService {
         CourseDefinition definition = courseDefinitionRepository.findById(request.getCourseDefinitionId())
                 .orElseThrow(()->new ResourceNotFoundException("courseDefinitionId not found"));
 
+        if (!definition.isActive()) {
+            throw new BusinessException("Cannot create course from inactive course definition");
+        }
+
         Course newCourse = courseMapper.toEntity(request);
         newCourse.setCourseDefinition(definition);
 
@@ -93,12 +97,39 @@ public class CourseServiceImpl implements CourseService {
         return courseMapper.toResponse(course);
     }
 
+
     @Override
     @Transactional
-    public void deleteCourse(Long id) {
+    public void deactivateCourse(Long id) {
+
         Course course = courseRepository.findById(id)
-                .orElseThrow(()->new ResourceNotFoundException("Course not found"));
-        courseRepository.delete(course);
-        //TODO:- Enrollment,TeacherAssignment,LessonSession ilişkili silmeye dikkat et burada yapılmadı
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Course not found"));
+
+        if (!course.isActive()) {
+            throw new BusinessException("Course is already inactive");
+        }
+
+        course.setActive(false);
+    }
+
+    @Override
+    @Transactional
+    public void activateCourse(Long id) {
+
+        Course course = courseRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Course not found"));
+
+        if (course.isActive()) {
+            throw new BusinessException("Course is already active");
+        }
+
+        if (!course.getCourseDefinition().isActive()) {
+            throw new BusinessException(
+                    "Cannot activate course because its course definition is inactive");
+        }
+
+        course.setActive(true);
     }
 }

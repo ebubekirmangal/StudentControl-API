@@ -1,22 +1,30 @@
 package com.example.security_demo.services.concrets;
 
+import com.example.security_demo.core.exceptions.BusinessException;
 import com.example.security_demo.core.exceptions.DuplicateResourceException;
 import com.example.security_demo.core.exceptions.ResourceNotFoundException;
+import com.example.security_demo.entities.LessonSession;
 import com.example.security_demo.entities.Teacher;
+import com.example.security_demo.entities.TeacherAssignment;
 import com.example.security_demo.entities.User;
+import com.example.security_demo.entities.enums.LessonSessionStatus;
 import com.example.security_demo.entities.enums.Role;
+import com.example.security_demo.entities.enums.TeacherAssignmentStatus;
 import com.example.security_demo.repositories.TeacherRepository;
 import com.example.security_demo.repositories.UserRepository;
 import com.example.security_demo.services.abstracts.TeacherService;
 import com.example.security_demo.services.dtos.requests.teacher.TeacherCreateRequest;
+import com.example.security_demo.services.dtos.requests.teacher.TeacherMeUpdateRequest;
 import com.example.security_demo.services.dtos.requests.teacher.TeacherUpdateRequest;
 import com.example.security_demo.services.dtos.response.teacher.TeacherResponse;
 import com.example.security_demo.services.mappers.TeacherMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -92,10 +100,91 @@ public class TeacherServiceImpl implements TeacherService {
 
     @Override
     @Transactional
-    public void deleteTeacher(Long id) {
+    public void deactivateTeacher(Long id) {
         Teacher teacher = teacherRepository.findById(id)
                 .orElseThrow(()-> new ResourceNotFoundException("teacher not found"));
-        teacherRepository.delete(teacher);
-        //TODO ilişki kontrollü silme
+
+        User user = teacher.getUser();
+
+        if(!user.isEnabled()){
+            throw new BusinessException("Teacher is already inactive");
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+
+        user.setEnabled(false);
+
+        for (TeacherAssignment assignment : teacher.getTeacherAssignments()) {
+
+            if (assignment.getStatus() != TeacherAssignmentStatus.ACTIVE) {
+                continue;
+            }
+
+            assignment.setStatus(TeacherAssignmentStatus.ENDED);
+            assignment.setEndedAt(now);
+
+            for (LessonSession session : assignment.getLessonSessions()) {
+
+                if (session.getStartDateTime().isAfter(now)
+                        && session.getLessonSessionStatus() == LessonSessionStatus.SCHEDULED) {
+
+                    session.setLessonSessionStatus(LessonSessionStatus.CANCELLED);
+                }
+            }
+        }
+    }
+    @Override
+    @Transactional
+    public void activateTeacher(Long id) {
+
+        Teacher teacher = teacherRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Teacher not found"));
+
+        User user = teacher.getUser();
+
+        if (user.isEnabled()) {
+            throw new BusinessException("Teacher is already active");
+        }
+
+        user.setEnabled(true);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public TeacherResponse getMyProfile() {
+
+        String email = SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getName();
+
+        Teacher teacher = teacherRepository.findByUser_Email(email)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Teacher not found"));
+
+        return teacherMapper.toResponse(teacher);
+    }
+
+    @Override
+    @Transactional
+    public TeacherResponse updateMyProfile(TeacherMeUpdateRequest request) {
+
+        String email = SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getName();
+
+        Teacher teacher = teacherRepository.findByUser_Email(email)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Teacher not found"));
+
+        User user = teacher.getUser();
+
+        user.setFirstName(request.getFirstName());
+        user.setLastName(request.getLastName());
+        user.setPhone(request.getPhone());
+
+        return teacherMapper.toResponse(teacher);
     }
 }

@@ -16,12 +16,11 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "teacher_assignments",
-        uniqueConstraints = {
-                @UniqueConstraint(
-                        columnNames = {"course_id", "teacher_id"}
-                )
-        })
+@Table(name = "teacher_assignments")
+
+//TODO:CREATE UNIQUE INDEX uq_teacher_assignment_active_course
+//ON teacher_assignments (course_id)
+//WHERE status = 'ACTIVE';
 public class TeacherAssignment {
 
     @Id

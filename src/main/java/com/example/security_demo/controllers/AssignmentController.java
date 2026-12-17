@@ -18,7 +18,7 @@ public class AssignmentController {
 
     private final AssignmentService assignmentService;
 
-    @PostMapping("/create")
+    @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public AssignmentResponse createAssignment(
             @Valid @RequestBody AssignmentCreateRequest request) {
@@ -34,7 +34,7 @@ public class AssignmentController {
         return assignmentService.getAssignmentById(id);
     }
 
-    @GetMapping("/get-all")
+    @GetMapping
     @ResponseStatus(HttpStatus.OK)
     public List<AssignmentResponse> getAllAssignments() {
 
@@ -58,10 +58,10 @@ public class AssignmentController {
         return assignmentService.updateAssignment(id, request);
     }
 
-    @DeleteMapping("/{id}")
+    @PatchMapping("/{id}/cancel")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteAssignment(@PathVariable Long id) {
+    public void cancelAssignment(@PathVariable Long id) {
 
-        assignmentService.deleteAssignment(id);
+        assignmentService.cancelAssignment(id);
     }
 }

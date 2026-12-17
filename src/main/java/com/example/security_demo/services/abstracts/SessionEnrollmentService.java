@@ -25,6 +25,6 @@ public interface SessionEnrollmentService {
             AttendanceStatus attendanceStatus
     );
 
-    void delete(Long id);
+    void cancelAssignment(Long id);
 }
 

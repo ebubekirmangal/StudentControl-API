@@ -18,7 +18,7 @@ public class CourseDefinitionController {
 
     private final CourseDefinitionService courseDefinitionService;
 
-    @PostMapping("/create")
+    @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public CourseDefinitionResponse createCourseDefinition(@RequestBody @Valid CourseDefinitionCreateRequest request){
         return courseDefinitionService.createCourseDefinition(request);
@@ -30,7 +30,7 @@ public class CourseDefinitionController {
         return courseDefinitionService.getCourseDefinitionById(id);
     }
 
-    @GetMapping("/all-courseDefinitions")
+    @GetMapping
     @ResponseStatus(HttpStatus.OK)
     public List<CourseDefinitionResponse> getAllCourseDefinitions() {
         return courseDefinitionService.getAllCourseDefinitions();
@@ -41,9 +41,17 @@ public class CourseDefinitionController {
         return courseDefinitionService.updateCourseDefinition(id, request);
     }
 
-    @DeleteMapping("/{id}")
+    @PatchMapping("/{id}/deactivate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteCourseDefinition(@PathVariable Long id) {
-        courseDefinitionService.deleteCourseDefinition(id);
+    public void deactivateCourseDefinition(@PathVariable Long id) {
+
+         courseDefinitionService.deactivateCourseDefinition(id);
+    }
+
+    @PatchMapping("/{id}/activate")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void activateCourseDefinition(@PathVariable Long id) {
+
+         courseDefinitionService.activateCourseDefinition(id);
     }
 }

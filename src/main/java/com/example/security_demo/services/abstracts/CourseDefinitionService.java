@@ -16,5 +16,7 @@ public interface CourseDefinitionService {
 
     CourseDefinitionResponse updateCourseDefinition(Long id, CourseDefinitionUpdateRequest request);
 
-    void deleteCourseDefinition(Long id);
+    void deactivateCourseDefinition(Long id);
+
+    void activateCourseDefinition(Long id);
 }

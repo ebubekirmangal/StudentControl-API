@@ -15,4 +15,5 @@ public interface TeacherAssignmentService {
     List<TeacherInfoResponse> getTeachersByCourse(Long courseId);
 
     List<CourseResponse> getCoursesByTeacher(Long teacherId);
+
 }

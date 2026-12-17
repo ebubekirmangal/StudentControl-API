@@ -3,7 +3,7 @@ package com.example.security_demo.services.abstracts;
 import com.example.security_demo.services.dtos.requests.assignment_submission.AssignmentSubmissionCreateRequest;
 import com.example.security_demo.services.dtos.requests.assignment_submission.AssignmentSubmissionUpdateRequest;
 import com.example.security_demo.services.dtos.response.assignment_submission.AssignmentSubmissionResponse;
-import com.example.security_demo.services.dtos.response.assignment_submission.AssignmentSubmissionReviewRequest;
+import com.example.security_demo.services.dtos.requests.assignment_submission.AssignmentSubmissionReviewRequest;
 
 import java.util.List;
 
@@ -11,6 +11,7 @@ import java.util.List;
 public interface AssignmentSubmissionService {
 
     AssignmentSubmissionResponse submitAssignment(
+            Long assignmentId,
             AssignmentSubmissionCreateRequest request
     );
 
@@ -22,6 +23,8 @@ public interface AssignmentSubmissionService {
 
     List<AssignmentSubmissionResponse> getSubmissionsByAssignmentId(Long assignmentId);
 
+    List<AssignmentSubmissionResponse> getMySubmissions();
+
     AssignmentSubmissionResponse updateSubmission(
             Long id,
             AssignmentSubmissionUpdateRequest request
@@ -31,6 +34,4 @@ public interface AssignmentSubmissionService {
             Long id,
             AssignmentSubmissionReviewRequest request
     );
-
-    void deleteSubmission(Long id);
 }

@@ -21,5 +21,7 @@ public interface LessonSessionService {
             LessonSessionUpdateRequest request
     );
 
-    void deleteLessonSession(Long id);
+    void cancelLessonSession(Long id);
+
+    void completeLessonSession(Long id);
 }

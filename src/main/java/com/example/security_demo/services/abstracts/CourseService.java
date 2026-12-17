@@ -16,5 +16,7 @@ public interface CourseService {
 
     CourseResponse updateCourse(Long id, CourseUpdateRequest request);
 
-    void deleteCourse(Long id);
+    void deactivateCourse(Long id);
+
+    void activateCourse(Long id);
 }

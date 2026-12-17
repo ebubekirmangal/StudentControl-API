@@ -13,11 +13,14 @@ public interface AssignmentSubmissionRepository
 
     List<AssignmentSubmission> findAllByAssignment_Id(Long assignmentId);
 
-    Optional<AssignmentSubmission> findByEnrollment_IdAndAssignment_Id(
-            Long enrollmentId,
-            Long assignmentId
+    Optional<AssignmentSubmission> findByIdAndEnrollment_Student_User_Email(
+            Long id,
+            String email
     );
 
+    List<AssignmentSubmission> findAllByEnrollment_Student_User_Email(
+            String email
+    );
     boolean existsByEnrollment_IdAndAssignment_Id(
             Long enrollmentId,
             Long assignmentId

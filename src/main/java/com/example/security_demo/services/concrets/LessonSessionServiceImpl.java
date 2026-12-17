@@ -6,8 +6,7 @@ import com.example.security_demo.entities.Enrollment;
 import com.example.security_demo.entities.LessonSession;
 import com.example.security_demo.entities.SessionEnrollment;
 import com.example.security_demo.entities.TeacherAssignment;
-import com.example.security_demo.entities.enums.AttendanceStatus;
-import com.example.security_demo.entities.enums.EnrollmentStatus;
+import com.example.security_demo.entities.enums.*;
 import com.example.security_demo.repositories.*;
 import com.example.security_demo.services.abstracts.LessonSessionService;
 import com.example.security_demo.services.dtos.requests.lesson_session.LessonSessionCreateRequest;
@@ -32,38 +31,38 @@ public class LessonSessionServiceImpl implements LessonSessionService {
     private final TeacherAssignmentRepository teacherAssignmentRepository;
     private final LessonSessionMapper lessonSessionMapper;
 
-
     @Override
     @Transactional
     public LessonSessionResponse createLessonSession(LessonSessionCreateRequest request) {
 
-        TeacherAssignment teacherAssignment = teacherAssignmentRepository.findById(request.getTeacherAssignmentId())
-                .orElseThrow(()-> new ResourceNotFoundException("Teacher assignment not found id :" + request.getTeacherAssignmentId()));
+        TeacherAssignment teacherAssignment = teacherAssignmentRepository.findById(
+                request.getTeacherAssignmentId()
+        ).orElseThrow(() -> new ResourceNotFoundException(
+                "Teacher assignment not found id: " + request.getTeacherAssignmentId()
+        ));
 
-        if(!request.getStartDateTime().isAfter(LocalDateTime.now())){
+        validateActiveTeacherAssignment(teacherAssignment);
+
+        if (!request.getStartDateTime().isAfter(LocalDateTime.now())) {
             throw new BusinessException("Lesson must start in the future");
         }
 
+        LocalDateTime endDateTime = request.getStartDateTime()
+                .plusMinutes(request.getLessonDuration().getMinutes());
+
+        validateTeacherSchedule(
+                teacherAssignment.getTeacher().getId(),
+                endDateTime,
+                request.getStartDateTime(),
+                null
+        );
 
         LessonSession lessonSession = lessonSessionMapper.toEntity(request);
         lessonSession.setTeacherAssignment(teacherAssignment);
+        lessonSession.setEndDateTime(endDateTime);
 
-        lessonSession.setEndDateTime(
-                request.getStartDateTime()
-                        .plusMinutes(request.getLessonDuration().getMinutes()));
-
-        if(lessonSessionRepository
-                .existsByTeacherAssignment_Teacher_IdAndStartDateTimeLessThanAndEndDateTimeGreaterThan(
-                        teacherAssignment.getTeacher().getId(),
-                        lessonSession.getEndDateTime(),
-                        request.getStartDateTime())){
-            throw new BusinessException("The classes overlap.");
-        }
-
-        // 1. Ders oturumunu kaydet
         LessonSession savedLessonSession = lessonSessionRepository.save(lessonSession);
 
-        // 2. İlgili kursun aktif öğrencilerini getir
         Long courseId = teacherAssignment.getCourse().getId();
 
         List<Enrollment> activeEnrollments =
@@ -72,20 +71,18 @@ public class LessonSessionServiceImpl implements LessonSessionService {
                         EnrollmentStatus.ACTIVE
                 );
 
-        // 3. Her aktif öğrenci için LessonSessionStudent oluştur
         List<SessionEnrollment> sessionEnrollments = activeEnrollments.stream()
                 .map(enrollment -> {
-                    SessionEnrollment student = new SessionEnrollment();
+                    SessionEnrollment sessionEnrollment = new SessionEnrollment();
 
-                    student.setLessonSession(savedLessonSession);
-                    student.setEnrollment(enrollment);
-                    student.setAttendanceStatus(AttendanceStatus.ASSIGNED);
+                    sessionEnrollment.setLessonSession(savedLessonSession);
+                    sessionEnrollment.setEnrollment(enrollment);
+                    sessionEnrollment.setAttendanceStatus(AttendanceStatus.ASSIGNED);
 
-                    return student;
+                    return sessionEnrollment;
                 })
                 .toList();
 
-        // 4. Öğrenci atamalarını toplu kaydet
         sessionEnrollmentRepository.saveAll(sessionEnrollments);
 
         return lessonSessionMapper.toResponse(savedLessonSession);
@@ -95,10 +92,7 @@ public class LessonSessionServiceImpl implements LessonSessionService {
     @Transactional(readOnly = true)
     public LessonSessionResponse getLessonSessionById(Long id) {
 
-        LessonSession lessonSession = lessonSessionRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Lesson session not found id: " + id
-                ));
+        LessonSession lessonSession = findLessonSessionById(id);
 
         return lessonSessionMapper.toResponse(lessonSession);
     }
@@ -118,9 +112,7 @@ public class LessonSessionServiceImpl implements LessonSessionService {
     public List<LessonSessionResponse> getLessonSessionsByCourseId(Long courseId) {
 
         if (!courseRepository.existsById(courseId)) {
-            throw new ResourceNotFoundException(
-                    "Course not found id: " + courseId
-            );
+            throw new ResourceNotFoundException("Course not found id: " + courseId);
         }
 
         return lessonSessionRepository.findAllByTeacherAssignment_Course_Id(courseId)
@@ -131,49 +123,162 @@ public class LessonSessionServiceImpl implements LessonSessionService {
 
     @Override
     @Transactional
-    public LessonSessionResponse updateLessonSession(Long id, LessonSessionUpdateRequest request) {
+    public LessonSessionResponse updateLessonSession(
+            Long id,
+            LessonSessionUpdateRequest request) {
 
-        LessonSession lessonSession = lessonSessionRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Lesson session not found id: " + id
-                ));
+        LessonSession lessonSession = findLessonSessionById(id);
 
-        TeacherAssignment teacherAssignment = teacherAssignmentRepository
-                .findById(request.getTeacherAssignmentId())
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Teacher assignment not found id: " + request.getTeacherAssignmentId()
-                ));
+        if (lessonSession.getLessonSessionStatus() != LessonSessionStatus.SCHEDULED) {
+            throw new BusinessException(
+                    "Only scheduled lessons can be updated"
+            );
+        }
 
-        if (!request.getStartDateTime().isAfter(LocalDateTime.now())) {
+        validateActiveTeacherAssignment(lessonSession.getTeacherAssignment());
+
+        LocalDateTime newStartDateTime =
+                request.getStartDateTime() != null
+                        ? request.getStartDateTime()
+                        : lessonSession.getStartDateTime();
+
+        LessonDuration newDuration =
+                request.getLessonDuration() != null
+                        ? request.getLessonDuration()
+                        : lessonSession.getLessonDuration();
+
+        if (!newStartDateTime.isAfter(LocalDateTime.now())) {
             throw new BusinessException("Lesson must start in the future");
         }
 
-        LocalDateTime newEndDateTime = request.getStartDateTime()
-                .plusMinutes(request.getLessonDuration().getMinutes());
+        LocalDateTime newEndDateTime = newStartDateTime
+                .plusMinutes(newDuration.getMinutes());
 
-            if (lessonSessionRepository.existsByTeacherAssignment_Teacher_IdAndIdNotAndStartDateTimeLessThanAndEndDateTimeGreaterThan(teacherAssignment.getTeacher().getId(),id,newEndDateTime,request.getStartDateTime())) {
-                throw new BusinessException("The classes overlap.");
-            }
-
+        validateTeacherSchedule(
+                lessonSession.getTeacherAssignment().getTeacher().getId(),
+                newEndDateTime,
+                newStartDateTime,
+                id
+        );
 
         lessonSessionMapper.updateEntity(request, lessonSession);
-        lessonSession.setTeacherAssignment(teacherAssignment);
+
+        lessonSession.setStartDateTime(newStartDateTime);
+        lessonSession.setLessonDuration(newDuration);
         lessonSession.setEndDateTime(newEndDateTime);
 
-        LessonSession updatedLessonSession = lessonSessionRepository.save(lessonSession);
-
-        return lessonSessionMapper.toResponse(updatedLessonSession);
+        return lessonSessionMapper.toResponse(lessonSession);
     }
 
     @Override
     @Transactional
-    public void deleteLessonSession(Long id) {
+    public void cancelLessonSession(Long id) {
 
-        LessonSession lessonSession = lessonSessionRepository.findById(id)
+        LessonSession lessonSession = findLessonSessionById(id);
+
+        if (lessonSession.getLessonSessionStatus() != LessonSessionStatus.SCHEDULED) {
+            throw new BusinessException(
+                    "Only scheduled lessons can be cancelled"
+            );
+        }
+
+        lessonSession.setLessonSessionStatus(LessonSessionStatus.CANCELLED);
+
+        // Öğrencilerin henüz gerçekleşmemiş oturum atamalarını iptal et.
+        List<SessionEnrollment> sessionEnrollments =
+                sessionEnrollmentRepository.findAllByLessonSession_Id(id);
+
+        sessionEnrollments.stream()
+                .filter(sessionEnrollment ->
+                        sessionEnrollment.getAttendanceStatus() == AttendanceStatus.ASSIGNED)
+                .forEach(sessionEnrollment ->
+                        sessionEnrollment.setAttendanceStatus(AttendanceStatus.CANCELLED));
+    }
+
+    @Override
+    @Transactional
+    public void completeLessonSession(Long id) {
+
+        LessonSession lessonSession = findLessonSessionById(id);
+
+        if (lessonSession.getLessonSessionStatus() != LessonSessionStatus.SCHEDULED) {
+            throw new BusinessException(
+                    "Only scheduled lessons can be completed"
+            );
+        }
+
+        if (lessonSession.getEndDateTime().isAfter(LocalDateTime.now())) {
+            throw new BusinessException(
+                    "Lesson cannot be completed before its end time"
+            );
+        }
+
+        if (sessionEnrollmentRepository.existsByLessonSession_IdAndAttendanceStatus(
+                id, AttendanceStatus.ASSIGNED)) {
+
+            throw new BusinessException(
+                    "All student attendance records must be marked before completing the lesson"
+            );
+        }
+
+        lessonSession.setLessonSessionStatus(LessonSessionStatus.COMPLETED);
+    }
+
+    private void validateActiveTeacherAssignment(TeacherAssignment teacherAssignment) {
+
+        if (teacherAssignment.getStatus() != TeacherAssignmentStatus.ACTIVE) {
+            throw new BusinessException("Teacher assignment is not active");
+        }
+
+        if (!teacherAssignment.getTeacher().getUser().isEnabled()) {
+            throw new BusinessException("Teacher is not active");
+        }
+
+        if (!teacherAssignment.getCourse().isActive()) {
+            throw new BusinessException("Course is not active");
+        }
+    }
+
+    private void validateTeacherSchedule(
+            Long teacherId,
+            LocalDateTime newEndDateTime,
+            LocalDateTime newStartDateTime,
+            Long excludedLessonSessionId) {
+
+        boolean hasOverlap;
+
+        if (excludedLessonSessionId == null) {
+
+            hasOverlap = lessonSessionRepository
+                    .existsByTeacherAssignment_Teacher_IdAndLessonSessionStatusAndStartDateTimeLessThanAndEndDateTimeGreaterThan(
+                            teacherId,
+                            LessonSessionStatus.SCHEDULED,
+                            newEndDateTime,
+                            newStartDateTime
+                    );
+
+        } else {
+
+            hasOverlap = lessonSessionRepository
+                    .existsByTeacherAssignment_Teacher_IdAndIdNotAndLessonSessionStatusAndStartDateTimeLessThanAndEndDateTimeGreaterThan(
+                            teacherId,
+                            excludedLessonSessionId,
+                            LessonSessionStatus.SCHEDULED,
+                            newEndDateTime,
+                            newStartDateTime
+                    );
+        }
+
+        if (hasOverlap) {
+            throw new BusinessException("The classes overlap");
+        }
+    }
+
+    private LessonSession findLessonSessionById(Long id) {
+
+        return lessonSessionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Lesson session not found id: " + id
                 ));
-
-        lessonSessionRepository.delete(lessonSession);
     }
 }

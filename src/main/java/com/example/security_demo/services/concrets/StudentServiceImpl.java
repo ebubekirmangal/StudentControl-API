@@ -1,9 +1,14 @@
 package com.example.security_demo.services.concrets;
 
+import com.example.security_demo.core.exceptions.BusinessException;
 import com.example.security_demo.core.exceptions.DuplicateResourceException;
 import com.example.security_demo.core.exceptions.ResourceNotFoundException;
+import com.example.security_demo.entities.Enrollment;
+import com.example.security_demo.entities.ProgramEnrollment;
 import com.example.security_demo.entities.Student;
 import com.example.security_demo.entities.User;
+import com.example.security_demo.entities.enums.EnrollmentStatus;
+import com.example.security_demo.entities.enums.ProgramEnrollmentStatus;
 import com.example.security_demo.entities.enums.Role;
 import com.example.security_demo.repositories.StudentRepository;
 import com.example.security_demo.repositories.UserRepository;
@@ -91,10 +96,46 @@ public class StudentServiceImpl implements StudentService {
 
     @Override
     @Transactional
-    public void deleteStudent(Long id) {
+    public void deactivateStudent(Long id) {
         Student student = studentRepository.findById(id)
                 .orElseThrow(()-> new ResourceNotFoundException("student not found"));
-        studentRepository.delete(student); //TODO: öğrenci silincek ama user kalıcak sadece aktifliğini değiştirmek yeterli olabilir
+        User user = student.getUser();
+
+        if (!user.isEnabled()) {
+            throw new BusinessException("Student is already inactive");
+        }
+
+        user.setEnabled(false);
+
+        for(Enrollment enrollment:student.getEnrollments()){
+
+            if(enrollment.getEnrollmentStatus() == EnrollmentStatus.ACTIVE){
+                enrollment.setEnrollmentStatus(EnrollmentStatus.SUSPENDED);
+            }
+        }
+        for(ProgramEnrollment programEnrollment: student.getProgramEnrollments()){
+
+            if(programEnrollment.getStatus() == ProgramEnrollmentStatus.ACTIVE){
+                programEnrollment.setStatus(ProgramEnrollmentStatus.SUSPENDED);
+            }
+        }
+    }
+
+    @Override
+    @Transactional
+    public void activateStudent(Long id) {
+
+        Student student = studentRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Student not found"));
+
+        User user = student.getUser();
+
+        if (user.isEnabled()) {
+            throw new BusinessException("Student is already active");
+        }
+
+        user.setEnabled(true);
     }
 
     @Override

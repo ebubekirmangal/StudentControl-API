@@ -1,5 +1,6 @@
 package com.example.security_demo.entities;
 
+import com.example.security_demo.entities.enums.AssignmentStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -42,6 +43,10 @@ public class Assignment {
 
     private String fileUrl;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private AssignmentStatus assignmentStatus = AssignmentStatus.ACTIVE;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -52,6 +57,4 @@ public class Assignment {
     protected void onCreate() {
         createdAt = LocalDateTime.now();
     }
-
-    //TODO: AssignmentStatus enum will be added in the future
 }
