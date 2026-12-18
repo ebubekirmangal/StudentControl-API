@@ -18,11 +18,15 @@ import com.example.security_demo.services.dtos.requests.program_enrollment.Creat
 import com.example.security_demo.services.dtos.response.program_enrollment.ProgramEnrollmentResponse;
 import com.example.security_demo.services.mappers.ProgramEnrollmentMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+
 
 @Service
 @RequiredArgsConstructor
@@ -38,6 +42,8 @@ public class ProgramEnrollmentServiceImpl implements ProgramEnrollmentService {
     @Transactional
     public ProgramEnrollmentResponse createProgramEnrollment(
             CreateProgramEnrollmentRequest request) {
+
+        requireAdmin();
 
         Student student = studentRepository.findById(request.getStudentId())
                 .orElseThrow(() ->
@@ -80,6 +86,8 @@ public class ProgramEnrollmentServiceImpl implements ProgramEnrollmentService {
     @Transactional(readOnly = true)
     public ProgramEnrollmentResponse getProgramEnrollmentById(Long id) {
 
+        requireAdmin();
+
         ProgramEnrollment programEnrollment =
                 findProgramEnrollmentById(id);
 
@@ -90,6 +98,8 @@ public class ProgramEnrollmentServiceImpl implements ProgramEnrollmentService {
     @Transactional(readOnly = true)
     public List<ProgramEnrollmentResponse> getAllProgramEnrollments() {
 
+        requireAdmin();
+
         return programEnrollmentRepository.findAll()
                 .stream()
                 .map(programEnrollmentMapper::toResponse)
@@ -99,6 +109,8 @@ public class ProgramEnrollmentServiceImpl implements ProgramEnrollmentService {
     @Override
     @Transactional
     public void suspendProgramEnrollment(Long id) {
+
+        requireAdmin();
 
         ProgramEnrollment programEnrollment =
                 findProgramEnrollmentById(id);
@@ -123,6 +135,8 @@ public class ProgramEnrollmentServiceImpl implements ProgramEnrollmentService {
     @Override
     @Transactional
     public void cancelProgramEnrollment(Long id) {
+
+        requireAdmin();
 
         ProgramEnrollment programEnrollment =
                 findProgramEnrollmentById(id);
@@ -153,6 +167,8 @@ public class ProgramEnrollmentServiceImpl implements ProgramEnrollmentService {
     @Transactional
     public void completeProgramEnrollment(Long id) {
 
+        requireAdmin();
+
         ProgramEnrollment programEnrollment =
                 findProgramEnrollmentById(id);
 
@@ -181,6 +197,22 @@ public class ProgramEnrollmentServiceImpl implements ProgramEnrollmentService {
 
         programEnrollment.setStatus(ProgramEnrollmentStatus.COMPLETED);
         programEnrollment.setEndedAt(LocalDateTime.now());
+    }
+
+    private void requireAdmin() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        boolean isAdmin = authentication != null
+                && authentication.getAuthorities().stream()
+                .anyMatch(authority ->
+                        authority.getAuthority().equals("ADMIN"));
+
+        if (!isAdmin) {
+            throw new AccessDeniedException(
+                    "You are not authorized to perform this operation");
+        }
     }
 
     private ProgramEnrollment findProgramEnrollmentById(Long id) {
