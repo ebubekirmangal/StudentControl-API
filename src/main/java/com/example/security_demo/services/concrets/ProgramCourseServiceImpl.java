@@ -15,12 +15,16 @@ import com.example.security_demo.services.dtos.requests.program_course.ProgramCo
 import com.example.security_demo.services.dtos.response.program_course.ProgramCourseResponse;
 import com.example.security_demo.services.mappers.ProgramCourseMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+
 
 @Service
 @RequiredArgsConstructor
@@ -35,6 +39,8 @@ public class ProgramCourseServiceImpl implements ProgramCourseService {
     @Transactional
     public ProgramCourseResponse createProgramCourse(
             ProgramCourseCreateRequest request) {
+
+        requireAdmin();
 
         Program program = programRepository.findById(request.getProgramId())
                 .orElseThrow(() ->
@@ -104,6 +110,8 @@ public class ProgramCourseServiceImpl implements ProgramCourseService {
             Long id,
             ProgramCourseUpdateRequest request) {
 
+        requireAdmin();
+
         ProgramCourse programCourse = findProgramCourseById(id);
 
         if (programCourseRepository
@@ -132,6 +140,8 @@ public class ProgramCourseServiceImpl implements ProgramCourseService {
     @Transactional(readOnly = true)
     public List<ProgramCourseResponse> getAllProgramCourses() {
 
+        requireAdmin();
+
         return programCourseRepository.findAll()
                 .stream()
                 .map(programCourseMapper::toResponse)
@@ -147,7 +157,8 @@ public class ProgramCourseServiceImpl implements ProgramCourseService {
             throw new ResourceNotFoundException("Program not found");
         }
 
-        return programCourseRepository.findAllByProgram_IdAndActiveTrue(programId)
+        return programCourseRepository
+                .findAllByProgram_IdAndActiveTrue(programId)
                 .stream()
                 .sorted(Comparator.comparing(ProgramCourse::getDisplayOrder))
                 .map(programCourseMapper::toResponse)
@@ -157,6 +168,8 @@ public class ProgramCourseServiceImpl implements ProgramCourseService {
     @Override
     @Transactional
     public void deactivateProgramCourse(Long id) {
+
+        requireAdmin();
 
         ProgramCourse programCourse = findProgramCourseById(id);
 
@@ -172,6 +185,8 @@ public class ProgramCourseServiceImpl implements ProgramCourseService {
     @Transactional
     public void activateProgramCourse(Long id) {
 
+        requireAdmin();
+
         ProgramCourse programCourse = findProgramCourseById(id);
 
         if (programCourse.isActive()) {
@@ -185,6 +200,23 @@ public class ProgramCourseServiceImpl implements ProgramCourseService {
         );
 
         programCourse.setActive(true);
+    }
+
+    private void requireAdmin() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        boolean isAdmin = authentication != null
+                && authentication.getAuthorities().stream()
+                .anyMatch(authority ->
+                        authority.getAuthority().equals("ADMIN"));
+
+        if (!isAdmin) {
+            throw new AccessDeniedException(
+                    "You are not authorized to perform this operation"
+            );
+        }
     }
 
     private ProgramCourse findProgramCourseById(Long id) {
