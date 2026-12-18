@@ -7,17 +7,22 @@ import com.example.security_demo.entities.*;
 import com.example.security_demo.entities.enums.AttendanceStatus;
 import com.example.security_demo.entities.enums.EnrollmentStatus;
 import com.example.security_demo.entities.enums.LessonSessionStatus;
+import com.example.security_demo.entities.enums.TeacherAssignmentStatus;
 import com.example.security_demo.repositories.*;
 import com.example.security_demo.services.abstracts.EnrollmentService;
 import com.example.security_demo.services.dtos.requests.enrollment.EnrollmentCreateRequest;
 import com.example.security_demo.services.dtos.response.enrollment.EnrollmentResponse;
 import com.example.security_demo.services.mappers.EnrollmentMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+
 
 @Service
 @RequiredArgsConstructor
@@ -29,11 +34,13 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     private final SessionEnrollmentRepository sessionEnrollmentRepository;
     private final CourseRepository courseRepository;
     private final EnrollmentMapper enrollmentMapper;
-
+    private final TeacherAssignmentRepository teacherAssignmentRepository;
 
     @Override
     @Transactional
     public EnrollmentResponse enrollStudent(EnrollmentCreateRequest request) {
+
+        requireAdmin();
 
         Course course = courseRepository.findById(request.getCourseId())
                 .orElseThrow(() -> new ResourceNotFoundException("Course not found"));
@@ -47,12 +54,15 @@ public class EnrollmentServiceImpl implements EnrollmentService {
 
         if (enrollmentRepository.existsByStudent_IdAndCourse_Id(
                 request.getStudentId(), request.getCourseId())) {
-            throw new DuplicateResourceException("Student is already enrolled in this course");
+            throw new DuplicateResourceException(
+                    "Student is already enrolled in this course"
+            );
         }
 
-        long activeStudentCount = enrollmentRepository.countByCourse_IdAndEnrollmentStatus(
-                course.getId(), EnrollmentStatus.ACTIVE
-        );
+        long activeStudentCount =
+                enrollmentRepository.countByCourse_IdAndEnrollmentStatus(
+                        course.getId(), EnrollmentStatus.ACTIVE
+                );
 
         if (activeStudentCount >= course.getMaxStudents()) {
             throw new BusinessException("Course capacity is full");
@@ -103,7 +113,10 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     public EnrollmentResponse getEnrollmentById(Long id) {
 
         Enrollment enrollment = enrollmentRepository.findById(id)
-                .orElseThrow(()->new ResourceNotFoundException("Enrollment not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Enrollment not found"));
+
+        validateEnrollmentAccess(enrollment);
+
         return enrollmentMapper.toResponse(enrollment);
     }
 
@@ -111,27 +124,45 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     @Transactional(readOnly = true)
     public List<EnrollmentResponse> getAllEnrollments() {
 
-        List<Enrollment> enrollments =enrollmentRepository.findAll();
+        requireAdmin();
 
-        return enrollments.stream().map(enrollmentMapper::toResponse).toList();
+        List<Enrollment> enrollments = enrollmentRepository.findAll();
+
+        return enrollments.stream()
+                .map(enrollmentMapper::toResponse)
+                .toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<EnrollmentResponse> getEnrollmentsByStudentId(Long studentId) {
 
-        List<Enrollment> enrollments = enrollmentRepository.findAllByStudent_Id(studentId);
+        requireAdmin();
 
-        return enrollments.stream().map(enrollmentMapper::toResponse).toList();
+        List<Enrollment> enrollments =
+                enrollmentRepository.findAllByStudent_Id(studentId);
+
+        return enrollments.stream()
+                .map(enrollmentMapper::toResponse)
+                .toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<EnrollmentResponse> getEnrollmentsByCourseId(Long courseId) {
 
-        List<Enrollment> enrollments = enrollmentRepository.findAllByCourse_Id(courseId);
+        if (!courseRepository.existsById(courseId)) {
+            throw new ResourceNotFoundException("Course not found");
+        }
 
-        return enrollments.stream().map(enrollmentMapper::toResponse).toList();
+        validateTeacherCourseAccess(courseId);
+
+        List<Enrollment> enrollments =
+                enrollmentRepository.findAllByCourse_Id(courseId);
+
+        return enrollments.stream()
+                .map(enrollmentMapper::toResponse)
+                .toList();
     }
 
     private void cancelFutureSessionEnrollments(Enrollment enrollment) {
@@ -155,9 +186,10 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     @Transactional
     public void suspendEnrollment(Long id) {
 
+        requireAdmin();
+
         Enrollment enrollment = enrollmentRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Enrollment not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Enrollment not found"));
 
         if (enrollment.getEnrollmentStatus() != EnrollmentStatus.ACTIVE) {
             throw new BusinessException("Only active enrollments can be suspended");
@@ -172,9 +204,10 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     @Transactional
     public void cancelEnrollment(Long id) {
 
+        requireAdmin();
+
         Enrollment enrollment = enrollmentRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Enrollment not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Enrollment not found"));
 
         if (enrollment.getEnrollmentStatus() != EnrollmentStatus.ACTIVE
                 && enrollment.getEnrollmentStatus() != EnrollmentStatus.SUSPENDED) {
@@ -190,9 +223,10 @@ public class EnrollmentServiceImpl implements EnrollmentService {
     @Transactional
     public void completeEnrollment(Long id) {
 
+        requireAdmin();
+
         Enrollment enrollment = enrollmentRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Enrollment not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Enrollment not found"));
 
         if (enrollment.getEnrollmentStatus() != EnrollmentStatus.ACTIVE) {
             throw new BusinessException("Only active enrollments can be completed");
@@ -202,4 +236,90 @@ public class EnrollmentServiceImpl implements EnrollmentService {
 
         cancelFutureSessionEnrollments(enrollment);
     }
+
+    private void validateEnrollmentAccess(Enrollment enrollment) {
+
+        if (hasAuthority("ADMIN")) {
+            return;
+        }
+
+        if (hasAuthority("STUDENT")) {
+
+            Authentication authentication =
+                    SecurityContextHolder.getContext().getAuthentication();
+
+            String email = authentication.getName();
+
+            if (!enrollment.getStudent().getUser().getEmail().equals(email)) {
+                throw new AccessDeniedException(
+                        "You do not have access to this enrollment"
+                );
+            }
+
+            return;
+        }
+
+        if (hasAuthority("TEACHER")) {
+            validateTeacherCourseAccess(enrollment.getCourse().getId());
+            return;
+        }
+
+        throw new AccessDeniedException(
+                "You are not authorized to access this enrollment"
+        );
+    }
+
+    private void validateTeacherCourseAccess(Long courseId) {
+
+        if (hasAuthority("ADMIN")) {
+            return;
+        }
+
+        if (!hasAuthority("TEACHER")) {
+            throw new AccessDeniedException(
+                    "You are not authorized to access course enrollments"
+            );
+        }
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        String email = authentication.getName();
+
+        boolean hasAssignment =
+                teacherAssignmentRepository
+                        .existsByCourse_IdAndTeacher_User_EmailAndStatus(
+                                courseId,
+                                email,
+                                TeacherAssignmentStatus.ACTIVE
+                        );
+
+        if (!hasAssignment) {
+            throw new AccessDeniedException(
+                    "You do not have access to this course"
+            );
+        }
+    }
+
+    private void requireAdmin() {
+
+        if (!hasAuthority("ADMIN")) {
+            throw new AccessDeniedException(
+                    "You are not authorized to perform this operation"
+            );
+        }
+    }
+
+    private boolean hasAuthority(String authority) {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        return authentication != null
+                && authentication.getAuthorities().stream()
+                .anyMatch(grantedAuthority ->
+                        grantedAuthority.getAuthority().equals(authority)
+                );
+    }
 }
+
