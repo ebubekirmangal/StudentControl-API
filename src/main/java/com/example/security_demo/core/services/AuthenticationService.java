@@ -1,18 +1,14 @@
 package com.example.security_demo.core.services;
 
+import com.example.security_demo.core.exceptions.ResourceNotFoundException;
 import com.example.security_demo.entities.User;
-import com.example.security_demo.entities.enums.Role;
 import com.example.security_demo.repositories.UserRepository;
 import com.example.security_demo.services.dtos.requests.user.AuthenticationRequest;
-import com.example.security_demo.services.dtos.requests.user.RegisterRequest;
 import com.example.security_demo.services.dtos.response.user.AuthenticationResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -22,9 +18,11 @@ public class AuthenticationService {
     private final AuthenticationManager authenticationManager;
     private final JWTService jwtService;
 
-
-    public AuthenticationResponse authenticate(AuthenticationRequest request) {
-
+    public AuthenticationResponse authenticate(
+            AuthenticationRequest request) {
+        if(!userRepository.existsByEmail(request.getEmail())){
+            throw new ResourceNotFoundException("Email not found");
+        }
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getEmail(),
@@ -32,10 +30,9 @@ public class AuthenticationService {
                 )
         );
 
-        User user = userRepository
-                .findByEmail(request.getEmail())
+        User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() ->
-                        new RuntimeException("Kullanıcı bulunamadı")
+                        new ResourceNotFoundException("User not found")
                 );
 
         String jwt = jwtService.generateToken(user);
@@ -44,5 +41,4 @@ public class AuthenticationService {
                 .token(jwt)
                 .build();
     }
-
 }

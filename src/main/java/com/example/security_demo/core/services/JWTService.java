@@ -1,6 +1,7 @@
 package com.example.security_demo.core.services;
 
 
+import com.example.security_demo.entities.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
@@ -25,7 +26,7 @@ public class JWTService {
     @Value("${application.security.jwt.expiration}")
     private long jwtExpiration;
 
-    public String extractUsername(String token) {
+    public String extractSubject(String token) {
         return extractClaim(token, Claims::getSubject);
     }
 
@@ -38,20 +39,26 @@ public class JWTService {
     }
 
     public String generateToken(UserDetails userDetails) {
-        return generateToken(new HashMap<>(), userDetails);
+        User user = (User) userDetails;
+
+        return generateToken(
+                new HashMap<>(),
+                user
+        );
     }
 
     public String generateToken(
             Map<String, Object> extraClaims,
-            UserDetails userDetails
+            User user
     ) {
 
-        return Jwts
-                .builder()
+        long now = System.currentTimeMillis();
+
+        return Jwts.builder()
                 .setClaims(extraClaims)
-                .setSubject(userDetails.getUsername())
-                .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + jwtExpiration))
+                .setSubject(user.getId().toString())
+                .setIssuedAt(new Date(now))
+                .setExpiration(new Date(now + jwtExpiration))
                 .signWith(getSignInKey(), SignatureAlgorithm.HS256)
                 .compact();
     }
@@ -60,11 +67,12 @@ public class JWTService {
             String token,
             UserDetails userDetails
     ) {
+        String userId = extractSubject(token);
 
-        final String username = extractUsername(token);
+        User user = (User) userDetails;
 
-        return username.equals(userDetails.getUsername())
-                && !isTokenExpired(token);
+        return userId != null
+                && userId.equals(user.getId().toString());
     }
 
     private boolean isTokenExpired(String token) {

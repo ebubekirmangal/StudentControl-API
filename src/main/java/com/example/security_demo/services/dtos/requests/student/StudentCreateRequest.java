@@ -25,5 +25,5 @@ public class StudentCreateRequest {
 
     private String phone;
 
-    private EducationTrack EducationTrack;
+    private EducationTrack educationTrack;
 }

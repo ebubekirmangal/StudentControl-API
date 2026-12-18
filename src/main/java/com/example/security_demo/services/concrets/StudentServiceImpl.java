@@ -38,7 +38,7 @@ public class StudentServiceImpl implements StudentService {
     @Override
     @Transactional
     public StudentResponse createStudent(StudentCreateRequest request) {
-
+        System.out.println(request);
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new DuplicateResourceException("Email already registered");
         }
@@ -62,9 +62,9 @@ public class StudentServiceImpl implements StudentService {
         Student student = studentMapper.toEntity(request);
         student.setStudentNumber(String.valueOf(savedUser.getId()));
         student.setUser(user);
-
+        System.out.println(student);
         Student savedStudent = studentRepository.save(student);
-
+        System.out.println(savedStudent);
         return studentMapper.toResponse(savedStudent);
     }
 

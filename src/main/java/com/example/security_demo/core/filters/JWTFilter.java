@@ -1,6 +1,9 @@
 package com.example.security_demo.core.filters;
 
 import com.example.security_demo.core.services.JWTService;
+import com.example.security_demo.core.services.UserDetailsServiceImpl;
+import com.example.security_demo.entities.User;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -8,8 +11,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
@@ -20,7 +23,8 @@ import java.io.IOException;
 public class JWTFilter extends OncePerRequestFilter {
 
     private final JWTService jwtService;
-    private final UserDetailsService userDetailsService;
+    private final UserDetailsServiceImpl userDetailsService;
+
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
@@ -37,33 +41,51 @@ public class JWTFilter extends OncePerRequestFilter {
 
         final String jwt = authHeader.substring(7);
 
-        final String userEmail = jwtService.extractUsername(jwt);
+        try {
+            String subject = jwtService.extractSubject(jwt);
+            Long userId = Long.valueOf(subject);
 
-        if (userEmail != null &&
-                SecurityContextHolder.getContext().getAuthentication() == null) {
+            if (SecurityContextHolder.getContext().getAuthentication() == null) {
 
-            UserDetails userDetails =
-                    userDetailsService.loadUserByUsername(userEmail);
+                User user = userDetailsService.loadUserById(userId);
 
-            if (jwtService.isTokenValid(jwt, userDetails)) {
+                if (jwtService.isTokenValid(jwt, user)
+                        && user.isEnabled()
+                        && user.isAccountNonExpired()
+                        && user.isAccountNonLocked()
+                        && user.isCredentialsNonExpired()) {
 
-                UsernamePasswordAuthenticationToken authToken =
-                        new UsernamePasswordAuthenticationToken(
-                                userDetails,
-                                null,
-                                userDetails.getAuthorities()
-                        );
+                    UsernamePasswordAuthenticationToken authToken =
+                            new UsernamePasswordAuthenticationToken(
+                                    user,
+                                    null,
+                                    user.getAuthorities()
+                            );
 
-                SecurityContextHolder.getContext()
-                        .setAuthentication(authToken);
-                System.out.println("AUTHENTICATED: " +
-                        SecurityContextHolder.getContext()
-                                .getAuthentication().isAuthenticated());
+                    authToken.setDetails(
+                            new WebAuthenticationDetailsSource()
+                                    .buildDetails(request)
+                    );
 
-                System.out.println("AUTHORITIES: " +
-                        SecurityContextHolder.getContext()
-                                .getAuthentication().getAuthorities());
+                    SecurityContextHolder.getContext()
+                            .setAuthentication(authToken);
+                } else {
+                    response.sendError(
+                            HttpServletResponse.SC_UNAUTHORIZED,
+                            "Invalid or expired token"
+                    );
+                    return;
+                }
             }
+
+        } catch (JwtException | IllegalArgumentException | UsernameNotFoundException e) {
+            SecurityContextHolder.clearContext();
+
+            response.sendError(
+                    HttpServletResponse.SC_UNAUTHORIZED,
+                    "Invalid or expired token"
+            );
+            return;
         }
 
         filterChain.doFilter(request, response);

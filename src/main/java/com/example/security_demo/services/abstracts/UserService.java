@@ -7,13 +7,16 @@ import com.example.security_demo.services.dtos.response.user.UserResponse;
 import java.util.List;
 
 public interface UserService {
+
+    UserResponse getMyProfile();
+
     UserResponse getUserById(Long id);
 
     List<UserResponse> getAllUsers();
 
-    UserResponse updateUser(Long id, UserUpdateRequest request);
+    UserResponse updateMyProfile(UserUpdateRequest request);
 
-    void changePassword(Long id, ChangePasswordRequest request);
+    void changeMyPassword(ChangePasswordRequest request);
 
     void deleteUser(Long id);
 }
