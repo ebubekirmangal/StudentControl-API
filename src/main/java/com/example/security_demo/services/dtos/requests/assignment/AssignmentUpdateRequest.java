@@ -1,5 +1,6 @@
 package com.example.security_demo.services.dtos.requests.assignment;
 
+import jakarta.validation.constraints.Future;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -17,6 +18,7 @@ public class AssignmentUpdateRequest {
     @Size(max = 2000)
     private String description;
 
+    @Future
     private LocalDateTime deadline;
 
     @Positive

@@ -1,9 +1,6 @@
 package com.example.security_demo.services.dtos.requests.assignment;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -25,6 +22,7 @@ public class AssignmentCreateRequest {
     @Size(max = 2000)
     private String description;
 
+    @Future
     private LocalDateTime deadline;
 
     @Positive
