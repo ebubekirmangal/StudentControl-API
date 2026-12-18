@@ -11,6 +11,9 @@ import com.example.security_demo.services.dtos.requests.course_definition.Course
 import com.example.security_demo.services.dtos.response.course_definition.CourseDefinitionResponse;
 import com.example.security_demo.services.mappers.CourseDefinitionMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +29,8 @@ public class CourseDefinitionServiceImpl implements CourseDefinitionService {
     @Override
     @Transactional
     public CourseDefinitionResponse createCourseDefinition(CourseDefinitionCreateRequest request) {
+
+        requireAdmin();
 
         if(courseDefinitionRepository.existsByCode(request.getCode())){
             throw new DuplicateResourceException("This code is already registered.");
@@ -62,6 +67,8 @@ public class CourseDefinitionServiceImpl implements CourseDefinitionService {
     @Transactional
     public CourseDefinitionResponse updateCourseDefinition(Long id, CourseDefinitionUpdateRequest request) {
 
+        requireAdmin();
+
         CourseDefinition courseDefinition = courseDefinitionRepository.findById(id)
                 .orElseThrow(()-> new ResourceNotFoundException("course definition not found"));
 
@@ -87,6 +94,8 @@ public class CourseDefinitionServiceImpl implements CourseDefinitionService {
     @Transactional
     public void deactivateCourseDefinition(Long id) {
 
+        requireAdmin();
+
         CourseDefinition courseDefinition = courseDefinitionRepository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Course definition not found"));
@@ -102,6 +111,8 @@ public class CourseDefinitionServiceImpl implements CourseDefinitionService {
     @Transactional
     public void activateCourseDefinition(Long id) {
 
+        requireAdmin();
+
         CourseDefinition courseDefinition = courseDefinitionRepository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Course definition not found"));
@@ -111,5 +122,20 @@ public class CourseDefinitionServiceImpl implements CourseDefinitionService {
         }
 
         courseDefinition.setActive(true);
+    }
+
+    private void requireAdmin() {
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        boolean isAdmin = authentication != null
+                && authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equals("ADMIN"));
+
+        if (!isAdmin) {
+            throw new AccessDeniedException(
+                    "You are not authorized to perform this operation"
+            );
+        }
     }
 }
