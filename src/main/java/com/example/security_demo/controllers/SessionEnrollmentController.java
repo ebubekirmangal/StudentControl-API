@@ -5,6 +5,7 @@ import com.example.security_demo.services.abstracts.SessionEnrollmentService;
 import com.example.security_demo.services.dtos.response.lesson_session_student.SessionEnrollmentResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,6 +18,7 @@ public class SessionEnrollmentController {
     private final SessionEnrollmentService sessionEnrollmentService;
 
     @PostMapping
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'TEACHER')")
     @ResponseStatus(HttpStatus.CREATED)
     public SessionEnrollmentResponse create(
             @RequestParam Long lessonSessionId,
@@ -26,19 +28,19 @@ public class SessionEnrollmentController {
     }
 
     @GetMapping("/{id}")
-    @ResponseStatus(HttpStatus.OK)
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'TEACHER', 'STUDENT')")
     public SessionEnrollmentResponse getById(@PathVariable Long id) {
         return sessionEnrollmentService.getById(id);
     }
 
     @GetMapping
-    @ResponseStatus(HttpStatus.OK)
+    @PreAuthorize("hasAuthority('ADMIN')")
     public List<SessionEnrollmentResponse> getAll() {
         return sessionEnrollmentService.getAll();
     }
 
     @GetMapping("/lesson-session/{lessonSessionId}")
-    @ResponseStatus(HttpStatus.OK)
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'TEACHER', 'STUDENT')")
     public List<SessionEnrollmentResponse> getByLessonSessionId(
             @PathVariable Long lessonSessionId
     ) {
@@ -46,7 +48,7 @@ public class SessionEnrollmentController {
     }
 
     @GetMapping("/enrollment/{enrollmentId}")
-    @ResponseStatus(HttpStatus.OK)
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'TEACHER', 'STUDENT')")
     public List<SessionEnrollmentResponse> getByEnrollmentId(
             @PathVariable Long enrollmentId
     ) {
@@ -54,7 +56,7 @@ public class SessionEnrollmentController {
     }
 
     @PatchMapping("/{id}/attendance")
-    @ResponseStatus(HttpStatus.OK)
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'TEACHER')")
     public SessionEnrollmentResponse updateAttendance(
             @PathVariable Long id,
             @RequestParam AttendanceStatus attendanceStatus
@@ -63,6 +65,7 @@ public class SessionEnrollmentController {
     }
 
     @PatchMapping("/{id}/cancel")
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'TEACHER')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void cancelAssignment(@PathVariable Long id) {
         sessionEnrollmentService.cancelAssignment(id);

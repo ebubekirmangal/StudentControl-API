@@ -18,6 +18,7 @@ public interface TeacherAssignmentRepository extends JpaRepository<TeacherAssign
             TeacherAssignmentStatus status
     );
 
+
     Optional<TeacherAssignment> findByCourse_IdAndTeacher_IdAndStatus(
             Long courseId,
             Long teacherId,
