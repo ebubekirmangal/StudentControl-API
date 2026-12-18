@@ -6,13 +6,11 @@ import com.example.security_demo.core.exceptions.ResourceNotFoundException;
 import com.example.security_demo.entities.Assignment;
 import com.example.security_demo.entities.AssignmentSubmission;
 import com.example.security_demo.entities.Enrollment;
-import com.example.security_demo.entities.enums.AssignmentStatus;
-import com.example.security_demo.entities.enums.EnrollmentStatus;
-import com.example.security_demo.entities.enums.StudentSubmissionStatus;
-import com.example.security_demo.entities.enums.TeacherReviewStatus;
+import com.example.security_demo.entities.enums.*;
 import com.example.security_demo.repositories.AssignmentRepository;
 import com.example.security_demo.repositories.AssignmentSubmissionRepository;
 import com.example.security_demo.repositories.EnrollmentRepository;
+import com.example.security_demo.repositories.TeacherAssignmentRepository;
 import com.example.security_demo.services.abstracts.AssignmentSubmissionService;
 import com.example.security_demo.services.dtos.requests.assignment_submission.AssignmentSubmissionCreateRequest;
 import com.example.security_demo.services.dtos.requests.assignment_submission.AssignmentSubmissionReviewRequest;
@@ -20,6 +18,7 @@ import com.example.security_demo.services.dtos.requests.assignment_submission.As
 import com.example.security_demo.services.dtos.response.assignment_submission.AssignmentSubmissionResponse;
 import com.example.security_demo.services.mappers.AssignmentSubmissionMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -36,6 +35,7 @@ public class AssignmentSubmissionServiceImpl implements AssignmentSubmissionServ
     private final AssignmentSubmissionMapper assSMapper;
     private final EnrollmentRepository enrollmentRepository;
     private final AssignmentRepository assignmentRepository;
+    private final TeacherAssignmentRepository teacherAssignmentRepository;
 
     @Override
     @Transactional
@@ -43,14 +43,15 @@ public class AssignmentSubmissionServiceImpl implements AssignmentSubmissionServ
             Long assignmentId,
             AssignmentSubmissionCreateRequest request) {
 
-        Authentication authentication =
-                SecurityContextHolder.getContext().getAuthentication();
-
-        String email = authentication.getName();
+        String email = getCurrentUserEmail();
 
         Assignment assignment = assignmentRepository.findById(assignmentId)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Assignment not found"));
+
+        if (assignment.getAssignmentStatus() != AssignmentStatus.ACTIVE) {
+            throw new BusinessException("Assignment is not active");
+        }
 
         Enrollment enrollment = enrollmentRepository
                 .findByStudent_User_EmailAndCourse_IdAndEnrollmentStatus(
@@ -61,53 +62,28 @@ public class AssignmentSubmissionServiceImpl implements AssignmentSubmissionServ
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Active enrollment not found"));
 
-        if (assignment.getAssignmentStatus() != AssignmentStatus.ACTIVE) {
-            throw new BusinessException("Assignment is not active");
-        }
-
-        if (!enrollment.getCourse().getId()
-                .equals(assignment.getCourse().getId())) {
-            throw new BusinessException(
-                    "Assignment does not belong to the student's course");
-        }
-
         if (assSRepository.existsByEnrollment_IdAndAssignment_Id(
                 enrollment.getId(), assignment.getId())) {
             throw new DuplicateResourceException(
                     "Assignment has already been submitted");
         }
 
-        if (assignment.getDeadline() != null
-                && LocalDateTime.now().isAfter(assignment.getDeadline())) {
-            throw new BusinessException("Assignment deadline has passed");
-        }
-
-        //TODO: İleride kullanıcı isteklerine göre bu durum değişebilir.
-        // Hocalar belki geç teslim ödevlerini de görmek isteyebilir.
-        // O zaman yukarıdaki deadline kontrolü kaldırılabilir ve aşağıdaki
-        // LATE / SUBMITTED ayrımı kullanılabilir.
-
-        // LocalDateTime now = LocalDateTime.now();
-        //
-        // submission.setSubmittedAt(now);
-        //
-        // if (assignment.getDeadline() != null
-        //         && now.isAfter(assignment.getDeadline())) {
-        //     submission.setStudentStatus(StudentSubmissionStatus.LATE);
-        // } else {
-        //     submission.setStudentStatus(StudentSubmissionStatus.SUBMITTED);
-        // }
-
-        // O if kontrolü yerine bu da yazılabilir eğer statüsü LATE olan
-        // ödevde görüntülenmek isteniyorsa.
-
         AssignmentSubmission submission = assSMapper.toEntity(request);
+
+        LocalDateTime now = LocalDateTime.now();
 
         submission.setEnrollment(enrollment);
         submission.setAssignment(assignment);
-        submission.setSubmittedAt(LocalDateTime.now());
+        submission.setSubmittedAt(now);
 
-        submission.setStudentStatus(StudentSubmissionStatus.SUBMITTED);
+        // Teslim zamanına göre öğrenci durumunu belirle.
+        if (assignment.getDeadline() != null
+                && now.isAfter(assignment.getDeadline())) {
+            submission.setStudentStatus(StudentSubmissionStatus.LATE);
+        } else {
+            submission.setStudentStatus(StudentSubmissionStatus.SUBMITTED);
+        }
+
         submission.setTeacherStatus(TeacherReviewStatus.PENDING);
 
         AssignmentSubmission saved = assSRepository.save(submission);
@@ -123,6 +99,10 @@ public class AssignmentSubmissionServiceImpl implements AssignmentSubmissionServ
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Submission not found"));
 
+        validateTeacherCourseAccess(
+                submission.getAssignment().getCourse().getId()
+        );
+
         return assSMapper.toResponse(submission);
     }
 
@@ -130,15 +110,23 @@ public class AssignmentSubmissionServiceImpl implements AssignmentSubmissionServ
     @Transactional(readOnly = true)
     public List<AssignmentSubmissionResponse> getAllSubmissions() {
 
+        if (!hasAuthority("ADMIN")) {
+            throw new AccessDeniedException(
+                    "Only admins can view all submissions");
+        }
+
         return assSMapper.toResponseList(assSRepository.findAll());
     }
-
-
 
     @Override
     @Transactional(readOnly = true)
     public List<AssignmentSubmissionResponse> getSubmissionsByStudentId(
             Long studentId) {
+
+        if (!hasAuthority("ADMIN")) {
+            throw new AccessDeniedException(
+                    "Only admins can view student submissions");
+        }
 
         List<AssignmentSubmission> submissions =
                 assSRepository.findAllByEnrollment_Student_Id(studentId);
@@ -150,10 +138,7 @@ public class AssignmentSubmissionServiceImpl implements AssignmentSubmissionServ
     @Transactional(readOnly = true)
     public List<AssignmentSubmissionResponse> getMySubmissions() {
 
-        Authentication authentication =
-                SecurityContextHolder.getContext().getAuthentication();
-
-        String email = authentication.getName();
+        String email = getCurrentUserEmail();
 
         List<AssignmentSubmission> submissions =
                 assSRepository.findAllByEnrollment_Student_User_Email(email);
@@ -166,14 +151,17 @@ public class AssignmentSubmissionServiceImpl implements AssignmentSubmissionServ
     public List<AssignmentSubmissionResponse> getSubmissionsByAssignmentId(
             Long assignmentId) {
 
-        if (!assignmentRepository.existsById(assignmentId)) {
-            throw new ResourceNotFoundException("Assignment not found");
-        }
+        Assignment assignment = assignmentRepository.findById(assignmentId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Assignment not found"));
 
-        List<AssignmentSubmission> submissions =
-                assSRepository.findAllByAssignment_Id(assignmentId);
+        validateTeacherCourseAccess(
+                assignment.getCourse().getId()
+        );
 
-        return assSMapper.toResponseList(submissions);
+        return assSMapper.toResponseList(
+                assSRepository.findAllByAssignment_Id(assignmentId)
+        );
     }
 
     @Override
@@ -182,23 +170,12 @@ public class AssignmentSubmissionServiceImpl implements AssignmentSubmissionServ
             Long id,
             AssignmentSubmissionUpdateRequest request) {
 
-        Authentication authentication =
-                SecurityContextHolder.getContext().getAuthentication();
-
-        String email = authentication.getName();
+        String email = getCurrentUserEmail();
 
         AssignmentSubmission submission = assSRepository
                 .findByIdAndEnrollment_Student_User_Email(id, email)
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Submission not found"));
-
-        // Eğer süre geçtiyse yine de ödevi teslim alıp görüntülemek istiyorsak
-        // bu sorguyu kaldırmalıyız.
-        if (submission.getAssignment().getDeadline() != null
-                && LocalDateTime.now().isAfter(
-                submission.getAssignment().getDeadline())) {
-            throw new BusinessException("Assignment deadline has passed");
-        }
 
         if (submission.getEnrollment().getEnrollmentStatus()
                 != EnrollmentStatus.ACTIVE) {
@@ -215,6 +192,11 @@ public class AssignmentSubmissionServiceImpl implements AssignmentSubmissionServ
             throw new BusinessException("Submission cannot be updated");
         }
 
+        if (submission.getTeacherStatus() == TeacherReviewStatus.REVIEWED) {
+            throw new BusinessException(
+                    "Reviewed submissions cannot be updated");
+        }
+
         if (request.getSubmissionUrl() == null
                 || request.getSubmissionUrl().isBlank()) {
             throw new BusinessException("Submission URL cannot be blank");
@@ -222,7 +204,17 @@ public class AssignmentSubmissionServiceImpl implements AssignmentSubmissionServ
 
         assSMapper.updateEntity(request, submission);
 
-        submission.setSubmittedAt(LocalDateTime.now());
+        LocalDateTime now = LocalDateTime.now();
+
+        submission.setSubmittedAt(now);
+
+        // Güncelleme zamanına göre teslim durumunu yeniden hesapla.
+        if (submission.getAssignment().getDeadline() != null
+                && now.isAfter(submission.getAssignment().getDeadline())) {
+            submission.setStudentStatus(StudentSubmissionStatus.LATE);
+        } else {
+            submission.setStudentStatus(StudentSubmissionStatus.SUBMITTED);
+        }
 
         // Yeniden teslim edildiğinde değerlendirme beklemeye alınır.
         submission.setScore(null);
@@ -242,22 +234,75 @@ public class AssignmentSubmissionServiceImpl implements AssignmentSubmissionServ
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Submission not found"));
 
+        validateTeacherCourseAccess(
+                submission.getAssignment().getCourse().getId()
+        );
+
         if (submission.getStudentStatus() != StudentSubmissionStatus.SUBMITTED
                 && submission.getStudentStatus() != StudentSubmissionStatus.LATE) {
             throw new BusinessException("Submission has not been submitted");
         }
 
+        Integer score = request.getScore();
         Integer maxScore = submission.getAssignment().getMaxScore();
 
-        if (maxScore != null && request.getScore() > maxScore) {
+        if (score == null || score < 0) {
+            throw new BusinessException("Score cannot be negative or null");
+        }
+
+        if (maxScore != null && score > maxScore) {
             throw new BusinessException(
                     "Score cannot be greater than maximum score");
         }
 
-        submission.setScore(request.getScore());
+        submission.setScore(score);
         submission.setFeedback(request.getFeedback());
         submission.setTeacherStatus(TeacherReviewStatus.REVIEWED);
 
         return assSMapper.toResponse(submission);
+    }
+
+    // Authentication işlemleri
+
+    private Authentication getAuthentication() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new AccessDeniedException("Authentication required");
+        }
+
+        return authentication;
+    }
+
+    private String getCurrentUserEmail() {
+        return getAuthentication().getName();
+    }
+
+    private boolean hasAuthority(String authority) {
+        return getAuthentication().getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals(authority));
+    }
+
+    // Öğretmen veya admin erişim kontrolü
+
+    private void validateTeacherCourseAccess(Long courseId) {
+
+        if (hasAuthority("ADMIN")) {
+            return;
+        }
+
+        boolean assigned = teacherAssignmentRepository
+                .existsByCourse_IdAndTeacher_User_EmailAndStatus(
+                        courseId,
+                        getCurrentUserEmail(),
+                        TeacherAssignmentStatus.ACTIVE
+                );
+
+        if (!assigned) {
+            throw new AccessDeniedException(
+                    "You are not assigned to this course");
+        }
     }
 }
