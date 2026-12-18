@@ -19,12 +19,15 @@ import com.example.security_demo.services.dtos.requests.student.StudentUpdateReq
 import com.example.security_demo.services.dtos.response.student.StudentResponse;
 import com.example.security_demo.services.mappers.StudentMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+
 
 @Service
 @RequiredArgsConstructor
@@ -38,7 +41,9 @@ public class StudentServiceImpl implements StudentService {
     @Override
     @Transactional
     public StudentResponse createStudent(StudentCreateRequest request) {
-        System.out.println(request);
+
+        requireAdmin();
+
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new DuplicateResourceException("Email already registered");
         }
@@ -49,56 +54,65 @@ public class StudentServiceImpl implements StudentService {
         user.setLastName(request.getLastName());
         user.setEmail(request.getEmail());
         user.setPhone(request.getPhone());
-
-        user.setPassword(
-                passwordEncoder.encode(request.getPassword())
-        );
-
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRole(Role.STUDENT);
         user.setEnabled(true);
 
-        User savedUser =userRepository.save(user);
+        User savedUser = userRepository.save(user);
 
         Student student = studentMapper.toEntity(request);
+
         student.setStudentNumber(String.valueOf(savedUser.getId()));
-        student.setUser(user);
-        System.out.println(student);
+        student.setUser(savedUser);
+
         Student savedStudent = studentRepository.save(student);
-        System.out.println(savedStudent);
+
         return studentMapper.toResponse(savedStudent);
     }
 
     @Override
     @Transactional(readOnly = true)
     public StudentResponse getStudentById(Long id) {
-        Student student =studentRepository.findById(id)
-                .orElseThrow(()-> new ResourceNotFoundException("Student not found"));
+
+        requireAdmin();
+
+        Student student = findStudentById(id);
+
         return studentMapper.toResponse(student);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<StudentResponse> getAllStudents() {
-        List<Student> students=studentRepository.findAll();
 
-       return students.stream().map(studentMapper::toResponse).toList();
+        requireAdmin();
+
+        return studentRepository.findAll()
+                .stream()
+                .map(studentMapper::toResponse)
+                .toList();
     }
 
     @Override
     @Transactional
     public StudentResponse updateStudent(Long id, StudentUpdateRequest request) {
 
-       Student student = studentRepository.findById(id)
-               .orElseThrow(()-> new ResourceNotFoundException("student not found"));
-       studentMapper.updateEntity(request,student);
-       return studentMapper.toResponse(student);
+        requireAdmin();
+
+        Student student = findStudentById(id);
+
+        studentMapper.updateEntity(request, student);
+
+        return studentMapper.toResponse(student);
     }
 
     @Override
     @Transactional
     public void deactivateStudent(Long id) {
-        Student student = studentRepository.findById(id)
-                .orElseThrow(()-> new ResourceNotFoundException("student not found"));
+
+        requireAdmin();
+
+        Student student = findStudentById(id);
         User user = student.getUser();
 
         if (!user.isEnabled()) {
@@ -107,15 +121,16 @@ public class StudentServiceImpl implements StudentService {
 
         user.setEnabled(false);
 
-        for(Enrollment enrollment:student.getEnrollments()){
+        for (Enrollment enrollment : student.getEnrollments()) {
 
-            if(enrollment.getEnrollmentStatus() == EnrollmentStatus.ACTIVE){
+            if (enrollment.getEnrollmentStatus() == EnrollmentStatus.ACTIVE) {
                 enrollment.setEnrollmentStatus(EnrollmentStatus.SUSPENDED);
             }
         }
-        for(ProgramEnrollment programEnrollment: student.getProgramEnrollments()){
 
-            if(programEnrollment.getStatus() == ProgramEnrollmentStatus.ACTIVE){
+        for (ProgramEnrollment programEnrollment : student.getProgramEnrollments()) {
+
+            if (programEnrollment.getStatus() == ProgramEnrollmentStatus.ACTIVE) {
                 programEnrollment.setStatus(ProgramEnrollmentStatus.SUSPENDED);
             }
         }
@@ -125,10 +140,9 @@ public class StudentServiceImpl implements StudentService {
     @Transactional
     public void activateStudent(Long id) {
 
-        Student student = studentRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Student not found"));
+        requireAdmin();
 
+        Student student = findStudentById(id);
         User user = student.getUser();
 
         if (user.isEnabled()) {
@@ -142,12 +156,7 @@ public class StudentServiceImpl implements StudentService {
     @Transactional(readOnly = true)
     public StudentResponse getMyProfile() {
 
-        String email = SecurityContextHolder
-                .getContext()
-                .getAuthentication()
-                .getName();
-
-        Student student = studentRepository.findByUser_Email(email)
+        Student student = studentRepository.findByUser_Email(getCurrentUserEmail())
                 .orElseThrow(() -> new ResourceNotFoundException("Student not found"));
 
         return studentMapper.toResponse(student);
@@ -157,12 +166,7 @@ public class StudentServiceImpl implements StudentService {
     @Transactional
     public StudentResponse updateMyProfile(StudentMeUpdateRequest request) {
 
-        String email = SecurityContextHolder
-                .getContext()
-                .getAuthentication()
-                .getName();
-
-        Student student = studentRepository.findByUser_Email(email)
+        Student student = studentRepository.findByUser_Email(getCurrentUserEmail())
                 .orElseThrow(() -> new ResourceNotFoundException("Student not found"));
 
         User user = student.getUser();
@@ -172,5 +176,46 @@ public class StudentServiceImpl implements StudentService {
         user.setPhone(request.getPhone());
 
         return studentMapper.toResponse(student);
+    }
+
+    // --------------------------------------------------
+    // HELPER METHODS
+    // --------------------------------------------------
+
+    private Student findStudentById(Long id) {
+
+        return studentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Student not found id: " + id
+                ));
+    }
+
+    private String getCurrentUserEmail() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null) {
+            throw new AccessDeniedException("Authentication required");
+        }
+
+        return authentication.getName();
+    }
+
+    private void requireAdmin() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        boolean isAdmin = authentication != null
+                && authentication.getAuthorities().stream()
+                .anyMatch(authority ->
+                        authority.getAuthority().equals("ADMIN"));
+
+        if (!isAdmin) {
+            throw new AccessDeniedException(
+                    "You are not authorized to perform this operation"
+            );
+        }
     }
 }
