@@ -16,8 +16,6 @@ public class CourseUpdateRequest {
     )
     private String academicTerm;
 
-    private Boolean active;
-
     private CourseType courseType;
 
     @Min(1)

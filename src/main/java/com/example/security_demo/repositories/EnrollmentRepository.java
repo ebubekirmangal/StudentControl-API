@@ -18,6 +18,11 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, Long> {
             EnrollmentStatus enrollmentStatus
     );
 
+    List<Enrollment> findAllByStudent_User_EmailAndEnrollmentStatus(
+            String email,
+            EnrollmentStatus enrollmentStatus
+    );
+
     Optional<Enrollment> findByStudent_User_EmailAndCourse_IdAndEnrollmentStatus(
             String email,
             Long courseId,

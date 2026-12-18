@@ -28,4 +28,9 @@ public interface TeacherAssignmentRepository extends JpaRepository<TeacherAssign
 
     List<TeacherAssignment> findAllByTeacher_IdAndStatus(
             Long teacherId, TeacherAssignmentStatus status);
+
+    List<TeacherAssignment> findAllByTeacher_User_EmailAndStatus(
+            String email,
+            TeacherAssignmentStatus status
+    );
 }

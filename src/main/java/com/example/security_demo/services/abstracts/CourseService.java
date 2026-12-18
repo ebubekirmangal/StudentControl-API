@@ -14,6 +14,8 @@ public interface CourseService {
 
     List<CourseResponse> getAllCourses();
 
+    List<CourseResponse> getMyCourses();
+
     CourseResponse updateCourse(Long id, CourseUpdateRequest request);
 
     void deactivateCourse(Long id);

@@ -41,6 +41,7 @@ public interface CourseMapper {
                     NullValuePropertyMappingStrategy.IGNORE
     )
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "active", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "enrollments", ignore = true)
     @Mapping(target = "assignments", ignore = true)
