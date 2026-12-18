@@ -6,6 +6,7 @@ import com.example.security_demo.services.dtos.response.teacher_assignment.Teach
 import com.example.security_demo.services.dtos.response.teacher_assignment.TeacherInfoResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,29 +19,38 @@ public class TeacherAssignmentController {
     private final TeacherAssignmentService teacherAssignmentService;
 
     @PostMapping
+    @PreAuthorize("hasAuthority('ADMIN')")
     @ResponseStatus(HttpStatus.CREATED)
-    public TeacherAssignmentResponse assignTeacherToCourse(@RequestParam Long courseId,@RequestParam Long teacherId){
-
-        return  teacherAssignmentService.assignTeacherToCourse(courseId, teacherId);
+    public TeacherAssignmentResponse assignTeacherToCourse(
+            @RequestParam Long courseId,
+            @RequestParam Long teacherId
+    ) {
+        return teacherAssignmentService.assignTeacherToCourse(courseId, teacherId);
     }
 
     @GetMapping("/course/{courseId}")
-    @ResponseStatus(HttpStatus.OK)
-    public List<TeacherInfoResponse> getTeachersByCourse(@PathVariable Long courseId){
-
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public List<TeacherInfoResponse> getTeachersByCourse(
+            @PathVariable Long courseId
+    ) {
         return teacherAssignmentService.getTeachersByCourse(courseId);
     }
 
     @GetMapping("/teacher/{teacherId}")
-    @ResponseStatus(HttpStatus.OK)
-    public List<CourseResponse> getCoursesByTeacher(@PathVariable Long teacherId){
-
+    @PreAuthorize("hasAuthority('ADMIN')")
+    public List<CourseResponse> getCoursesByTeacher(
+            @PathVariable Long teacherId
+    ) {
         return teacherAssignmentService.getCoursesByTeacher(teacherId);
     }
-    @PatchMapping("/end")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void removeTeacherFromCourse(@RequestParam Long courseId,@RequestParam Long teacherId){
 
+    @PatchMapping("/end")
+    @PreAuthorize("hasAuthority('ADMIN')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void removeTeacherFromCourse(
+            @RequestParam Long courseId,
+            @RequestParam Long teacherId
+    ) {
         teacherAssignmentService.removeTeacherFromCourse(courseId, teacherId);
     }
 }
