@@ -19,6 +19,8 @@ import com.example.security_demo.services.dtos.requests.teacher.TeacherUpdateReq
 import com.example.security_demo.services.dtos.response.teacher.TeacherResponse;
 import com.example.security_demo.services.mappers.TeacherMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -26,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+
 
 @Service
 @RequiredArgsConstructor
@@ -40,6 +43,8 @@ public class TeacherServiceImpl implements TeacherService {
     @Transactional
     public TeacherResponse createTeacher(TeacherCreateRequest request) {
 
+        requireAdmin();
+
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new DuplicateResourceException("Email already registered");
         }
@@ -50,18 +55,14 @@ public class TeacherServiceImpl implements TeacherService {
         user.setLastName(request.getLastName());
         user.setEmail(request.getEmail());
         user.setPhone(request.getPhone());
-
-        user.setPassword(
-                passwordEncoder.encode(request.getPassword())
-        );
-
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRole(Role.TEACHER);
         user.setEnabled(true);
 
-        userRepository.save(user);
+        User savedUser = userRepository.save(user);
 
         Teacher teacher = teacherMapper.toEntity(request);
-        teacher.setUser(user);
+        teacher.setUser(savedUser);
 
         Teacher savedTeacher = teacherRepository.save(teacher);
 
@@ -72,8 +73,9 @@ public class TeacherServiceImpl implements TeacherService {
     @Transactional(readOnly = true)
     public TeacherResponse getTeacherById(Long id) {
 
-        Teacher teacher = teacherRepository.findById(id)
-                .orElseThrow(()->new ResourceNotFoundException("teacher not found"));
+        requireAdmin();
+
+        Teacher teacher = findTeacherById(id);
 
         return teacherMapper.toResponse(teacher);
     }
@@ -82,18 +84,23 @@ public class TeacherServiceImpl implements TeacherService {
     @Transactional(readOnly = true)
     public List<TeacherResponse> getAllTeachers() {
 
-        List<Teacher> teachers = teacherRepository.findAll();
+        requireAdmin();
 
-        return teachers.stream().map(teacherMapper::toResponse).toList();
+        return teacherRepository.findAll()
+                .stream()
+                .map(teacherMapper::toResponse)
+                .toList();
     }
 
     @Override
     @Transactional
     public TeacherResponse updateTeacher(Long id, TeacherUpdateRequest request) {
 
-        Teacher teacher = teacherRepository.findById(id).orElseThrow(()-> new ResourceNotFoundException("teacher not found"));
+        requireAdmin();
 
-        teacherMapper.updateEntity(request,teacher);
+        Teacher teacher = findTeacherById(id);
+
+        teacherMapper.updateEntity(request, teacher);
 
         return teacherMapper.toResponse(teacher);
     }
@@ -101,12 +108,13 @@ public class TeacherServiceImpl implements TeacherService {
     @Override
     @Transactional
     public void deactivateTeacher(Long id) {
-        Teacher teacher = teacherRepository.findById(id)
-                .orElseThrow(()-> new ResourceNotFoundException("teacher not found"));
 
+        requireAdmin();
+
+        Teacher teacher = findTeacherById(id);
         User user = teacher.getUser();
 
-        if(!user.isEnabled()){
+        if (!user.isEnabled()) {
             throw new BusinessException("Teacher is already inactive");
         }
 
@@ -133,14 +141,14 @@ public class TeacherServiceImpl implements TeacherService {
             }
         }
     }
+
     @Override
     @Transactional
     public void activateTeacher(Long id) {
 
-        Teacher teacher = teacherRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Teacher not found"));
+        requireAdmin();
 
+        Teacher teacher = findTeacherById(id);
         User user = teacher.getUser();
 
         if (user.isEnabled()) {
@@ -154,14 +162,8 @@ public class TeacherServiceImpl implements TeacherService {
     @Transactional(readOnly = true)
     public TeacherResponse getMyProfile() {
 
-        String email = SecurityContextHolder
-                .getContext()
-                .getAuthentication()
-                .getName();
-
-        Teacher teacher = teacherRepository.findByUser_Email(email)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Teacher not found"));
+        Teacher teacher = teacherRepository.findByUser_Email(getCurrentUserEmail())
+                .orElseThrow(() -> new ResourceNotFoundException("Teacher not found"));
 
         return teacherMapper.toResponse(teacher);
     }
@@ -170,14 +172,8 @@ public class TeacherServiceImpl implements TeacherService {
     @Transactional
     public TeacherResponse updateMyProfile(TeacherMeUpdateRequest request) {
 
-        String email = SecurityContextHolder
-                .getContext()
-                .getAuthentication()
-                .getName();
-
-        Teacher teacher = teacherRepository.findByUser_Email(email)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Teacher not found"));
+        Teacher teacher = teacherRepository.findByUser_Email(getCurrentUserEmail())
+                .orElseThrow(() -> new ResourceNotFoundException("Teacher not found"));
 
         User user = teacher.getUser();
 
@@ -187,4 +183,46 @@ public class TeacherServiceImpl implements TeacherService {
 
         return teacherMapper.toResponse(teacher);
     }
+
+    // --------------------------------------------------
+    // HELPER METHODS
+    // --------------------------------------------------
+
+    private Teacher findTeacherById(Long id) {
+
+        return teacherRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Teacher not found id: " + id
+                ));
+    }
+
+    private String getCurrentUserEmail() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null) {
+            throw new AccessDeniedException("Authentication required");
+        }
+
+        return authentication.getName();
+    }
+
+    private void requireAdmin() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        boolean isAdmin = authentication != null
+                && authentication.getAuthorities().stream()
+                .anyMatch(authority ->
+                        authority.getAuthority().equals("ADMIN"));
+
+        if (!isAdmin) {
+            throw new AccessDeniedException(
+                    "You are not authorized to perform this operation"
+            );
+        }
+    }
 }
+

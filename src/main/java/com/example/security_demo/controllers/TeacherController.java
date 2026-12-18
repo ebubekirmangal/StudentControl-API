@@ -23,34 +23,41 @@ public class TeacherController {
     @PreAuthorize("hasAuthority('ADMIN')")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public TeacherResponse createTeacher(@RequestBody @Valid TeacherCreateRequest request){
+    public TeacherResponse createTeacher(
+            @RequestBody @Valid TeacherCreateRequest request
+    ) {
         return teacherService.createTeacher(request);
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping("/{id}")
-    @ResponseStatus(HttpStatus.OK)
-    public TeacherResponse getTeacherById(@PathVariable Long id){
+    public TeacherResponse getTeacherById(@PathVariable Long id) {
         return teacherService.getTeacherById(id);
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @GetMapping
-    @ResponseStatus(HttpStatus.OK)
     public List<TeacherResponse> getAllTeachers() {
         return teacherService.getAllTeachers();
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @PatchMapping("/{id}")
-    @ResponseStatus(HttpStatus.OK)
-    public TeacherResponse updateTeacher(@PathVariable Long id, @RequestBody @Valid TeacherUpdateRequest request) {
+    public TeacherResponse updateTeacher(
+            @PathVariable Long id,
+            @RequestBody @Valid TeacherUpdateRequest request
+    ) {
         return teacherService.updateTeacher(id, request);
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @PatchMapping("/{id}/deactivate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deactivateTeacher(@PathVariable Long id) {
         teacherService.deactivateTeacher(id);
     }
 
+    @PreAuthorize("hasAuthority('ADMIN')")
     @PatchMapping("/{id}/activate")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void activateTeacher(@PathVariable Long id) {
@@ -59,17 +66,15 @@ public class TeacherController {
 
     @PreAuthorize("hasAuthority('TEACHER')")
     @GetMapping("/me")
-    @ResponseStatus(HttpStatus.OK)
     public TeacherResponse getMyProfile() {
         return teacherService.getMyProfile();
     }
 
     @PreAuthorize("hasAuthority('TEACHER')")
     @PatchMapping("/me")
-    @ResponseStatus(HttpStatus.OK)
     public TeacherResponse updateMyProfile(
-            @Valid @RequestBody TeacherMeUpdateRequest request) {
-
+            @Valid @RequestBody TeacherMeUpdateRequest request
+    ) {
         return teacherService.updateMyProfile(request);
     }
 }
