@@ -11,10 +11,14 @@ import com.example.security_demo.services.dtos.requests.program.ProgramUpdateReq
 import com.example.security_demo.services.dtos.response.program.ProgramResponse;
 import com.example.security_demo.services.mappers.ProgramMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+
 
 @Service
 @RequiredArgsConstructor
@@ -27,8 +31,12 @@ public class ProgramServiceImpl implements ProgramService {
     @Transactional
     public ProgramResponse createProgram(ProgramCreateRequest request) {
 
+        requireAdmin();
+
         if (programRepository.existsByNameIgnoreCase(request.getName())) {
-            throw new DuplicateResourceException("Program name already exists");
+            throw new DuplicateResourceException(
+                    "Program name already exists"
+            );
         }
 
         Program program = programMapper.toEntity(request);
@@ -40,13 +48,20 @@ public class ProgramServiceImpl implements ProgramService {
 
     @Override
     @Transactional
-    public ProgramResponse updateProgram(Long id, ProgramUpdateRequest request) {
+    public ProgramResponse updateProgram(
+            Long id,
+            ProgramUpdateRequest request) {
+
+        requireAdmin();
 
         Program program = findProgramById(id);
 
         if (programRepository.existsByNameIgnoreCaseAndIdNot(
                 request.getName(), id)) {
-            throw new DuplicateResourceException("Program name already exists");
+
+            throw new DuplicateResourceException(
+                    "Program name already exists"
+            );
         }
 
         programMapper.updateProgram(request, program);
@@ -75,10 +90,14 @@ public class ProgramServiceImpl implements ProgramService {
     @Transactional
     public void deactivateProgram(Long id) {
 
+        requireAdmin();
+
         Program program = findProgramById(id);
 
         if (!program.isActive()) {
-            throw new BusinessException("Program is already inactive");
+            throw new BusinessException(
+                    "Program is already inactive"
+            );
         }
 
         program.setActive(false);
@@ -88,19 +107,43 @@ public class ProgramServiceImpl implements ProgramService {
     @Transactional
     public void activateProgram(Long id) {
 
+        requireAdmin();
+
         Program program = findProgramById(id);
 
         if (program.isActive()) {
-            throw new BusinessException("Program is already active");
+            throw new BusinessException(
+                    "Program is already active"
+            );
         }
 
         program.setActive(true);
+    }
+
+    private void requireAdmin() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        boolean isAdmin = authentication != null
+                && authentication.getAuthorities().stream()
+                .anyMatch(authority ->
+                        authority.getAuthority().equals("ADMIN"));
+
+        if (!isAdmin) {
+            throw new AccessDeniedException(
+                    "You are not authorized to perform this operation"
+            );
+        }
     }
 
     private Program findProgramById(Long id) {
 
         return programRepository.findById(id)
                 .orElseThrow(() ->
-                        new ResourceNotFoundException("Program not found"));
+                        new ResourceNotFoundException(
+                                "Program not found"
+                        ));
     }
 }
+
