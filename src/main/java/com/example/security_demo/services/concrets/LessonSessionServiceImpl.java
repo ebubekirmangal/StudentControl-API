@@ -14,6 +14,9 @@ import com.example.security_demo.services.dtos.requests.lesson_session.LessonSes
 import com.example.security_demo.services.dtos.response.lesson_session.LessonSessionResponse;
 import com.example.security_demo.services.mappers.LessonSessionMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,15 +36,19 @@ public class LessonSessionServiceImpl implements LessonSessionService {
 
     @Override
     @Transactional
-    public LessonSessionResponse createLessonSession(LessonSessionCreateRequest request) {
+    public LessonSessionResponse createLessonSession(
+            LessonSessionCreateRequest request) {
 
-        TeacherAssignment teacherAssignment = teacherAssignmentRepository.findById(
-                request.getTeacherAssignmentId()
-        ).orElseThrow(() -> new ResourceNotFoundException(
-                "Teacher assignment not found id: " + request.getTeacherAssignmentId()
-        ));
+        TeacherAssignment teacherAssignment =
+                teacherAssignmentRepository.findById(
+                        request.getTeacherAssignmentId()
+                ).orElseThrow(() -> new ResourceNotFoundException(
+                        "Teacher assignment not found id: "
+                                + request.getTeacherAssignmentId()
+                ));
 
         validateActiveTeacherAssignment(teacherAssignment);
+        validateTeacherAssignmentAccess(teacherAssignment);
 
         if (!request.getStartDateTime().isAfter(LocalDateTime.now())) {
             throw new BusinessException("Lesson must start in the future");
@@ -61,7 +68,8 @@ public class LessonSessionServiceImpl implements LessonSessionService {
         lessonSession.setTeacherAssignment(teacherAssignment);
         lessonSession.setEndDateTime(endDateTime);
 
-        LessonSession savedLessonSession = lessonSessionRepository.save(lessonSession);
+        LessonSession savedLessonSession =
+                lessonSessionRepository.save(lessonSession);
 
         Long courseId = teacherAssignment.getCourse().getId();
 
@@ -71,17 +79,21 @@ public class LessonSessionServiceImpl implements LessonSessionService {
                         EnrollmentStatus.ACTIVE
                 );
 
-        List<SessionEnrollment> sessionEnrollments = activeEnrollments.stream()
-                .map(enrollment -> {
-                    SessionEnrollment sessionEnrollment = new SessionEnrollment();
+        List<SessionEnrollment> sessionEnrollments =
+                activeEnrollments.stream()
+                        .map(enrollment -> {
+                            SessionEnrollment sessionEnrollment =
+                                    new SessionEnrollment();
 
-                    sessionEnrollment.setLessonSession(savedLessonSession);
-                    sessionEnrollment.setEnrollment(enrollment);
-                    sessionEnrollment.setAttendanceStatus(AttendanceStatus.ASSIGNED);
+                            sessionEnrollment.setLessonSession(savedLessonSession);
+                            sessionEnrollment.setEnrollment(enrollment);
+                            sessionEnrollment.setAttendanceStatus(
+                                    AttendanceStatus.ASSIGNED
+                            );
 
-                    return sessionEnrollment;
-                })
-                .toList();
+                            return sessionEnrollment;
+                        })
+                        .toList();
 
         sessionEnrollmentRepository.saveAll(sessionEnrollments);
 
@@ -94,12 +106,18 @@ public class LessonSessionServiceImpl implements LessonSessionService {
 
         LessonSession lessonSession = findLessonSessionById(id);
 
+        validateCourseAccess(
+                lessonSession.getTeacherAssignment().getCourse().getId()
+        );
+
         return lessonSessionMapper.toResponse(lessonSession);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<LessonSessionResponse> getAllLessonSessions() {
+
+        requireAdmin();
 
         return lessonSessionRepository.findAll()
                 .stream()
@@ -109,13 +127,19 @@ public class LessonSessionServiceImpl implements LessonSessionService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<LessonSessionResponse> getLessonSessionsByCourseId(Long courseId) {
+    public List<LessonSessionResponse> getLessonSessionsByCourseId(
+            Long courseId) {
 
         if (!courseRepository.existsById(courseId)) {
-            throw new ResourceNotFoundException("Course not found id: " + courseId);
+            throw new ResourceNotFoundException(
+                    "Course not found id: " + courseId
+            );
         }
 
-        return lessonSessionRepository.findAllByTeacherAssignment_Course_Id(courseId)
+        validateCourseAccess(courseId);
+
+        return lessonSessionRepository
+                .findAllByTeacherAssignment_Course_Id(courseId)
                 .stream()
                 .map(lessonSessionMapper::toResponse)
                 .toList();
@@ -129,13 +153,19 @@ public class LessonSessionServiceImpl implements LessonSessionService {
 
         LessonSession lessonSession = findLessonSessionById(id);
 
-        if (lessonSession.getLessonSessionStatus() != LessonSessionStatus.SCHEDULED) {
+        validateTeacherSessionAccess(lessonSession);
+
+        if (lessonSession.getLessonSessionStatus()
+                != LessonSessionStatus.SCHEDULED) {
+
             throw new BusinessException(
                     "Only scheduled lessons can be updated"
             );
         }
 
-        validateActiveTeacherAssignment(lessonSession.getTeacherAssignment());
+        validateActiveTeacherAssignment(
+                lessonSession.getTeacherAssignment()
+        );
 
         LocalDateTime newStartDateTime =
                 request.getStartDateTime() != null
@@ -176,23 +206,32 @@ public class LessonSessionServiceImpl implements LessonSessionService {
 
         LessonSession lessonSession = findLessonSessionById(id);
 
-        if (lessonSession.getLessonSessionStatus() != LessonSessionStatus.SCHEDULED) {
+        validateTeacherSessionAccess(lessonSession);
+
+        if (lessonSession.getLessonSessionStatus()
+                != LessonSessionStatus.SCHEDULED) {
+
             throw new BusinessException(
                     "Only scheduled lessons can be cancelled"
             );
         }
 
-        lessonSession.setLessonSessionStatus(LessonSessionStatus.CANCELLED);
+        lessonSession.setLessonSessionStatus(
+                LessonSessionStatus.CANCELLED
+        );
 
-        // Öğrencilerin henüz gerçekleşmemiş oturum atamalarını iptal et.
+        // Henüz gerçekleşmemiş oturum atamalarını iptal et.
         List<SessionEnrollment> sessionEnrollments =
                 sessionEnrollmentRepository.findAllByLessonSession_Id(id);
 
         sessionEnrollments.stream()
                 .filter(sessionEnrollment ->
-                        sessionEnrollment.getAttendanceStatus() == AttendanceStatus.ASSIGNED)
+                        sessionEnrollment.getAttendanceStatus()
+                                == AttendanceStatus.ASSIGNED)
                 .forEach(sessionEnrollment ->
-                        sessionEnrollment.setAttendanceStatus(AttendanceStatus.CANCELLED));
+                        sessionEnrollment.setAttendanceStatus(
+                                AttendanceStatus.CANCELLED
+                        ));
     }
 
     @Override
@@ -201,7 +240,11 @@ public class LessonSessionServiceImpl implements LessonSessionService {
 
         LessonSession lessonSession = findLessonSessionById(id);
 
-        if (lessonSession.getLessonSessionStatus() != LessonSessionStatus.SCHEDULED) {
+        validateTeacherSessionAccess(lessonSession);
+
+        if (lessonSession.getLessonSessionStatus()
+                != LessonSessionStatus.SCHEDULED) {
+
             throw new BusinessException(
                     "Only scheduled lessons can be completed"
             );
@@ -213,21 +256,31 @@ public class LessonSessionServiceImpl implements LessonSessionService {
             );
         }
 
-        if (sessionEnrollmentRepository.existsByLessonSession_IdAndAttendanceStatus(
-                id, AttendanceStatus.ASSIGNED)) {
+        if (sessionEnrollmentRepository
+                .existsByLessonSession_IdAndAttendanceStatus(
+                        id,
+                        AttendanceStatus.ASSIGNED
+                )) {
 
             throw new BusinessException(
                     "All student attendance records must be marked before completing the lesson"
             );
         }
 
-        lessonSession.setLessonSessionStatus(LessonSessionStatus.COMPLETED);
+        lessonSession.setLessonSessionStatus(
+                LessonSessionStatus.COMPLETED
+        );
     }
 
-    private void validateActiveTeacherAssignment(TeacherAssignment teacherAssignment) {
+    private void validateActiveTeacherAssignment(
+            TeacherAssignment teacherAssignment) {
 
-        if (teacherAssignment.getStatus() != TeacherAssignmentStatus.ACTIVE) {
-            throw new BusinessException("Teacher assignment is not active");
+        if (teacherAssignment.getStatus()
+                != TeacherAssignmentStatus.ACTIVE) {
+
+            throw new BusinessException(
+                    "Teacher assignment is not active"
+            );
         }
 
         if (!teacherAssignment.getTeacher().getUser().isEnabled()) {
@@ -237,6 +290,136 @@ public class LessonSessionServiceImpl implements LessonSessionService {
         if (!teacherAssignment.getCourse().isActive()) {
             throw new BusinessException("Course is not active");
         }
+    }
+
+    private void validateTeacherAssignmentAccess(
+            TeacherAssignment teacherAssignment) {
+
+        if (hasAuthority("ADMIN")) {
+            return;
+        }
+
+        if (!hasAuthority("TEACHER")) {
+            throw new AccessDeniedException("You are not authorized");
+        }
+
+        String email = getCurrentUserEmail();
+
+        if (!teacherAssignment.getTeacher().getUser()
+                .getEmail().equals(email)) {
+
+            throw new AccessDeniedException(
+                    "You cannot create a lesson for another teacher"
+            );
+        }
+    }
+
+    private void validateTeacherSessionAccess(
+            LessonSession lessonSession) {
+
+        if (hasAuthority("ADMIN")) {
+            return;
+        }
+
+        if (!hasAuthority("TEACHER")) {
+            throw new AccessDeniedException("You are not authorized");
+        }
+
+        String email = getCurrentUserEmail();
+
+        String assignedTeacherEmail = lessonSession
+                .getTeacherAssignment()
+                .getTeacher()
+                .getUser()
+                .getEmail();
+
+        if (!assignedTeacherEmail.equals(email)) {
+            throw new AccessDeniedException(
+                    "You do not have access to this lesson session"
+            );
+        }
+    }
+
+    private void validateCourseAccess(Long courseId) {
+
+        if (hasAuthority("ADMIN")) {
+            return;
+        }
+
+        String email = getCurrentUserEmail();
+
+        if (hasAuthority("TEACHER")) {
+
+            boolean hasAssignment =
+                    teacherAssignmentRepository
+                            .existsByCourse_IdAndTeacher_User_EmailAndStatus(
+                                    courseId,
+                                    email,
+                                    TeacherAssignmentStatus.ACTIVE
+                            );
+
+            if (!hasAssignment) {
+                throw new AccessDeniedException(
+                        "You do not have access to this course"
+                );
+            }
+
+            return;
+        }
+
+        if (hasAuthority("STUDENT")) {
+
+            boolean hasEnrollment =
+                    enrollmentRepository
+                            .findByStudent_User_EmailAndCourse_IdAndEnrollmentStatus(
+                                    email,
+                                    courseId,
+                                    EnrollmentStatus.ACTIVE
+                            )
+                            .isPresent();
+
+            if (!hasEnrollment) {
+                throw new AccessDeniedException(
+                        "You are not enrolled in this course"
+                );
+            }
+
+            return;
+        }
+
+        throw new AccessDeniedException("You are not authorized");
+    }
+
+    private void requireAdmin() {
+
+        if (!hasAuthority("ADMIN")) {
+            throw new AccessDeniedException(
+                    "You are not authorized to perform this operation"
+            );
+        }
+    }
+
+    private boolean hasAuthority(String authority) {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        return authentication != null
+                && authentication.getAuthorities().stream()
+                .anyMatch(grantedAuthority ->
+                        grantedAuthority.getAuthority().equals(authority));
+    }
+
+    private String getCurrentUserEmail() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        if (authentication == null) {
+            throw new AccessDeniedException("Authentication required");
+        }
+
+        return authentication.getName();
     }
 
     private void validateTeacherSchedule(

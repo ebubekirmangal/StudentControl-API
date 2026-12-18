@@ -7,6 +7,7 @@ import com.example.security_demo.services.dtos.response.lesson_session.LessonSes
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,6 +20,7 @@ public class LessonSessionController {
     private final LessonSessionService lessonSessionService;
 
     @PostMapping
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'TEACHER')")
     @ResponseStatus(HttpStatus.CREATED)
     public LessonSessionResponse createLessonSession(
             @Valid @RequestBody LessonSessionCreateRequest request) {
@@ -26,27 +28,26 @@ public class LessonSessionController {
     }
 
     @GetMapping("/{id}")
-    @ResponseStatus(HttpStatus.OK)
-    public LessonSessionResponse getLessonSessionById(
-            @PathVariable Long id) {
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'TEACHER', 'STUDENT')")
+    public LessonSessionResponse getLessonSessionById(@PathVariable Long id) {
         return lessonSessionService.getLessonSessionById(id);
     }
 
     @GetMapping
-    @ResponseStatus(HttpStatus.OK)
+    @PreAuthorize("hasAuthority('ADMIN')")
     public List<LessonSessionResponse> getAllLessonSessions() {
         return lessonSessionService.getAllLessonSessions();
     }
 
     @GetMapping("/course/{courseId}")
-    @ResponseStatus(HttpStatus.OK)
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'TEACHER', 'STUDENT')")
     public List<LessonSessionResponse> getLessonSessionsByCourseId(
             @PathVariable Long courseId) {
         return lessonSessionService.getLessonSessionsByCourseId(courseId);
     }
 
     @PatchMapping("/{id}")
-    @ResponseStatus(HttpStatus.OK)
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'TEACHER')")
     public LessonSessionResponse updateLessonSession(
             @PathVariable Long id,
             @Valid @RequestBody LessonSessionUpdateRequest request) {
@@ -54,12 +55,14 @@ public class LessonSessionController {
     }
 
     @PatchMapping("/{id}/cancel")
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'TEACHER')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void cancelLessonSession(@PathVariable Long id) {
         lessonSessionService.cancelLessonSession(id);
     }
 
     @PatchMapping("/{id}/complete")
+    @PreAuthorize("hasAnyAuthority('ADMIN', 'TEACHER')")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void completeLessonSession(@PathVariable Long id) {
         lessonSessionService.completeLessonSession(id);
